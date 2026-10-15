@@ -63,8 +63,8 @@ Audio playback has not been implemented or tested.
 | Sound identifier | Pad label | Local asset path |
 | --- | --- | --- |
 | kick | Kick | assets/sounds/kick.wav |
-| snare | Snare | assets/sounds/snare.wav |
-| hihat | Hi-Hat | assets/sounds/hihat.wav |
+| snare | Snare | assets/sounds/snare-h.wav |
+| hihat | Hi-Hat | assets/sounds/hihat-closed.wav |
 
 #### Audio asset provenance
 
@@ -79,11 +79,10 @@ Audio playback has not been implemented or tested.
 | Local file | Original source |
 | --- | --- |
 | assets/sounds/kick.wav | https://github.com/EwonRael/BushDrum/blob/main/kick.wav |
-| assets/sounds/snare.wav | https://github.com/EwonRael/BushDrum/blob/main/snare-h.wav |
-| assets/sounds/hihat.wav | https://github.com/EwonRael/BushDrum/blob/main/hihat-closed.wav |
+| assets/sounds/snare-h.wav | https://github.com/EwonRael/BushDrum/blob/main/snare-h.wav |
+| assets/sounds/hihat-closed.wav | https://github.com/EwonRael/BushDrum/blob/main/hihat-closed.wav |
 
-Planned modifications: rename snare-h.wav to snare.wav and
-hihat-closed.wav to hihat.wav; retain the original audio content.
+Modifications: None. Original filenames and audio content are retained.
 
 Verification: The student downloaded all three WAV files and confirmed
 that each file plays locally. Website audio playback is not implemented.
