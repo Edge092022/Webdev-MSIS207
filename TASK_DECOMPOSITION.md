@@ -186,3 +186,20 @@ Student-reported results:
 - No uncaught errors remained after restoring the asset.
 
 Result: Passed.
+### T-03 — Keyboard verification
+
+Student-reported results:
+- A, S, and D played the matching sounds.
+- Holding a bound key triggered one playback request.
+- Releasing and pressing again triggered another hit.
+- Focused-pad Enter and Space activation did not produce repeated hits.
+- Key hints were generated from the binding table.
+- Remapping Kick from A to Q updated its hint and behavior.
+- The original A binding was restored.
+- Shift+A played Kick; unbound Z produced no sound.
+- Ctrl+A preserved its default action without playing Kick.
+- No console errors were reported.
+
+The temporary playback counter was removed.
+Editable-field and composition-input checks have not been run.
+The timed three-minute defense rehearsal is pending.

@@ -5,3 +5,49 @@ drumPads.forEach((pad) => {
         playSound(pad.dataset.sound);
     });
 });
+const keyBindings = {
+    a: "kick",
+    s: "snare",
+    d: "hihat"
+};
+drumPads.forEach((pad) => {
+    const binding = Object.entries(keyBindings).find(
+        ([key, soundId]) => soundId === pad.dataset.sound
+    );
+
+    if (binding) {
+        const keyHint = document.createElement("kbd");
+        keyHint.textContent = binding[0].toUpperCase();
+        pad.append(" ", keyHint);
+    }
+});
+document.addEventListener("keydown", (event) => {
+    if (event.repeat) {
+    if (
+        (event.key === "Enter" || event.key === " ") &&
+        event.target instanceof Element &&
+        event.target.closest("button[data-sound]")
+    ) {
+        event.preventDefault();
+    }
+
+    return;
+}
+
+if (event.isComposing) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+
+    if (
+        event.target instanceof Element &&
+        event.target.closest(
+            "input, textarea, select, [contenteditable]:not([contenteditable='false'])"
+        )
+    ) return;
+
+    const key = event.key.toLowerCase();
+
+    if (!Object.hasOwn(keyBindings, key)) return;
+
+    event.preventDefault();
+    playSound(keyBindings[key]);
+});
