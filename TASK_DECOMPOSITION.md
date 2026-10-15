@@ -203,3 +203,22 @@ Student-reported results:
 The temporary playback counter was removed.
 Editable-field and composition-input checks have not been run.
 The timed three-minute defense rehearsal is pending.
+### T-04 — FIFO beat recorder verification
+
+Student-reported manual test results:
+- Recorded sound IDs and increasing timestamps in arrival order.
+- Stopping recording prevented further queue additions.
+- Replay preserved the observed beat order and rhythm.
+- Consecutive Replay calls did not start concurrent playback.
+- Replay preserved the original events and timestamps.
+- The recorder returned to idle after replay.
+- Record, Stop, Replay, and Clear controls worked.
+- Three hits produced exactly three recorded events.
+- Conflicting controls and drum pads were disabled during replay.
+- Clear emptied the recording.
+- Empty replay was handled without an uncaught error.
+- The duplicate clearRecording declaration was removed.
+- The complete control flow was retested without console errors.
+
+Status: Passed for the manual checks listed above.
+Precise replay timing and equal-timestamp ordering tests remain pending.

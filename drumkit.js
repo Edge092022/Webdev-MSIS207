@@ -2,7 +2,7 @@ const drumPads = document.querySelectorAll("button[data-sound]");
 
 drumPads.forEach((pad) => {
     pad.addEventListener("click", () => {
-        playSound(pad.dataset.sound);
+       triggerLiveHit(pad.dataset.sound);
     });
 });
 const keyBindings = {
@@ -49,5 +49,12 @@ if (event.isComposing) return;
     if (!Object.hasOwn(keyBindings, key)) return;
 
     event.preventDefault();
-    playSound(keyBindings[key]);
+    triggerLiveHit(keyBindings[key]);
 });
+function triggerLiveHit(soundId) {
+    if (recorderState === "replaying") return;
+    if (!Object.hasOwn(soundSources, soundId)) return;
+
+    recordBeat(soundId);
+    playSound(soundId);
+}
