@@ -172,3 +172,17 @@ Record actual rehearsal duration and outcome: Not run.
 ## 8. Tutoring workflow
 
 After the student confirms the plan commit, provide only the current subtask's copyable implementation. Explain briefly in Vietnamese; keep source, comments, and repository documentation in English. Ask the student to verify, report actual results, and commit that subtask separately before advancing.
+### T-02 — Audio engine verification
+
+Student-reported results:
+- Kick, Snare, and Hi-Hat played successfully.
+- Different sounds played together.
+- Rapid repeated Snare hits played with overlapping audio.
+- Clicking each pad played the matching sound.
+- Unknown sound identifiers produced a controlled warning.
+- A missing Kick asset produced a handled playback failure.
+- Snare remained playable while the Kick asset was unavailable.
+- The original Kick filename was restored and playback recovered.
+- No uncaught errors remained after restoring the asset.
+
+Result: Passed.
