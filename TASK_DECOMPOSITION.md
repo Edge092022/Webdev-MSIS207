@@ -47,11 +47,46 @@ Do not create or edit JavaScript before the T-01 contract commit exists.
 - Changing a keyboard binding must not change a sound identifier or audio asset path.
 - Record the chosen sound identifiers and asset paths below during T-01, before its commit.
 - This contract commit contains HTML and contract documentation; it contains no JavaScript implementation.
+#### Confirmed HTML contract
+
+- The drum pads are native buttons with type="button".
+- Kick uses data-sound="kick".
+- Snare uses data-sound="snare".
+- Hi-Hat uses data-sound="hihat".
+- These values identify sounds independently of keyboard bindings.
+- Changing a keyboard binding must not change these sound identifiers.
+
+Verification: The student inspected all three buttons in browser DevTools
+and confirmed that their data-sound values match this contract.
+Audio playback has not been implemented or tested.
 
 | Sound identifier | Pad label | Local asset path |
 | --- | --- | --- |
-| To be decided in T-01 | To be decided in T-01 | To be decided in T-01 |
+| kick | Kick | assets/sounds/kick.wav |
+| snare | Snare | assets/sounds/snare.wav |
+| hihat | Hi-Hat | assets/sounds/hihat.wav |
 
+#### Audio asset provenance
+
+- Collection: BushDrum.
+- Publisher: EwonRael on GitHub.
+- Source repository: https://github.com/EwonRael/BushDrum
+- Source description: WAV samples of the LinnDrum drum machine.
+- Published license: CC0 1.0 Universal.
+- License source: https://github.com/EwonRael/BushDrum/blob/main/LICENSE
+- Local license copy: assets/sounds/LICENSE-BushDrum.txt
+
+| Local file | Original source |
+| --- | --- |
+| assets/sounds/kick.wav | https://github.com/EwonRael/BushDrum/blob/main/kick.wav |
+| assets/sounds/snare.wav | https://github.com/EwonRael/BushDrum/blob/main/snare-h.wav |
+| assets/sounds/hihat.wav | https://github.com/EwonRael/BushDrum/blob/main/hihat-closed.wav |
+
+Planned modifications: rename snare-h.wav to snare.wav and
+hihat-closed.wav to hihat.wav; retain the original audio content.
+
+Verification: The student downloaded all three WAV files and confirmed
+that each file plays locally. Website audio playback is not implemented.
 ### C-02: Independent audio engine
 
 - Input: a sound identifier. The engine has no dependency on keyboard events, DOM elements, or recorder state.
