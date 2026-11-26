@@ -1,0 +1,112 @@
+.card {
+  /* Colors: Mori Calliope-inspired wine red palette */
+  --card-bg: #2a141c;          /* deep wine red */
+  --card-text: #f7eef1;        /* soft white-pink */
+  --card-muted: #d9bbc4;       /* dusty pink for secondary text */
+  --card-border: #6e2236;      /* subtle crimson */
+  --card-accent: #f2b8c6;      /* light pink accent */
+  --card-badge-bg: #4a1526;    /* dark burgundy */
+  --card-initials-bg: #7a263a; /* burgundy */
+
+  /* Sizes */
+  --card-gap: 16px;
+  --avatar-size: 64px;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 24px auto;
+  padding: var(--card-gap);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--card-text);
+  overflow-wrap: anywhere;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--card-gap);
+}
+
+.avatar,
+.initials {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border: 2px solid var(--card-accent);
+  border-radius: 50%;
+}
+
+.avatar {
+  object-fit: cover;
+}
+
+.initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-initials-bg);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.titles {
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--card-text);
+}
+
+.role {
+  margin: 4px 0 0;
+  color: var(--card-muted);
+  font-size: 0.875rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px var(--card-gap);
+  margin: var(--card-gap) 0;
+}
+
+.metrics dt {
+  color: var(--card-muted);
+  font-weight: 600;
+}
+
+.metrics dd {
+  margin: 0;
+}
+
+.skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background: var(--card-badge-bg);
+  color: var(--card-accent);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 400px) {
+  .card {
+    --card-gap: 12px;
+    margin: 16px auto;
+  }
+}
