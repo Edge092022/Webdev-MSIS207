@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" href="data:,">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drum Kit</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <main>
+        <h1>Drum Kit</h1>
+        <button type="button" data-sound="kick">Kick</button>
+        <button type="button" data-sound="snare">Snare</button>
+        <button type="button" data-sound="hihat">Hi-Hat </button>
+        <section aria-labelledby="recorder-heading">
+    <h2 id="recorder-heading">Beat Recorder</h2>
+
+    <button type="button" id="record-button">Record</button>
+    <button type="button" id="stop-button" disabled>Stop</button>
+    <button type="button" id="replay-button" disabled>Replay</button>
+    <button type="button" id="clear-button" disabled>Clear</button>
+
+    <p id="recorder-status" role="status">Idle — 0 beats recorded.</p>
+</section>
+    </main>
+    <script src="audio-engine.js"></script>
+    <script src="beat-recorder.js"></script>
+    <script src="drumkit.js"></script>
+</body>
+</html>
