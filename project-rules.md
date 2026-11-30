@@ -106,13 +106,14 @@ uits3t-lab5-realtime-agentic/
 
 ## 8. Luật WebMCP (Agentic Web)
 
-1. Luôn feature-detect: `if (!('modelContext' in navigator)) return;`. App vẫn chạy bình thường khi không có WebMCP.
-2. Đăng ký tool trong `useEffect`, cleanup bằng `navigator.modelContext.unregisterTool(name)`.
-3. Tool chỉ đọc có `readOnlyHint: true`.
-4. Tool thay đổi dữ liệu (`readOnlyHint: false`) **bắt buộc** gọi `await client.requestUserInteraction(...)` **trước** khi gọi API, với `client` là tham số thứ 2 của `execute(params, client)`. Người dùng từ chối thì throw và không gọi API. (Repo chốt cách này; slide 3.2 viết `navigator.modelContext.requestUserInteraction` là không thống nhất.)
-5. Input schema viết bằng JSON Schema đầy đủ (`type`, `properties`, `required`), field tên `inputSchema`. Validate lại trong `execute` (Zod) trước khi dùng.
-6. Không cài package lạ (ví dụ `@webmcp/runtime`) khi chưa xác minh trên npm.
-7. `public/llms.txt` mô tả endpoint, rate limit, chính sách an toàn. `public/robots.txt` khai báo quyền crawler.
+1. Lấy WebMCP context tương thích nhiều bản: `const mc = document.modelContext ?? navigator.modelContext;`. Nếu không có context thì return; app vẫn chạy bình thường khi không có WebMCP.
+2. Đăng ký tool trong `useEffect` bằng `mc.registerTool(tool, { signal: controller.signal })`. Dùng `AbortController` để quản lý vòng đời đăng ký.
+3. Tool chỉ đọc khai báo cả `annotations: { readOnlyHint: true }` (theo spec hiện hành) và `readOnlyHint: true` ở cấp tool (tương thích slide).
+4. Cleanup gọi `controller.abort()` trước; nếu `mc.unregisterTool` tồn tại thì gọi thêm `mc.unregisterTool(name)` để tương thích API cũ.
+5. Tool thay đổi dữ liệu phải xin xác nhận trước khi gọi API: dùng `await client.requestUserInteraction(...)` nếu có; nếu không, fallback sang `window.confirm()`. Người dùng từ chối thì throw và không gọi API. `client` là tham số thứ hai của `execute(params, client)`.
+6. Input schema viết bằng JSON Schema đầy đủ (`type`, `properties`, `required`), field tên `inputSchema`. Validate lại trong `execute` (Zod) trước khi dùng.
+7. Không cài package lạ (ví dụ `@webmcp/runtime`) khi chưa xác minh trên npm.
+8. `public/llms.txt` mô tả endpoint, rate limit, chính sách an toàn. `public/robots.txt` khai báo quyền crawler.
 
 ## 9. Accessibility (WCAG 2.2 AA)
 
