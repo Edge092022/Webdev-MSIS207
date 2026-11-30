@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #172033;
+  background: #f3f5f9;
+  --surface: #ffffff;
+  --border: #cbd2df;
+  --accent: #1d4ed8;
+  --accent-text: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #f4f6fb;
+  background: #111827;
+  --surface: #1f2937;
+  --border: #4b5563;
+  --accent: #93c5fd;
+  --accent-text: #111827;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  color: inherit;
+  background: inherit;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.app-shell {
+  width: min(100%, 80rem);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: clamp(1rem, 3cqi, 2rem);
+  container-name: app-shell;
+  container-type: inline-size;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4cqi, 2.25rem);
+  line-height: 1.2;
+}
+
+.app-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.auth-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.auth-control__status,
+.auth-control__message {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.auth-control__message {
+  flex-basis: 100%;
+  color: #b42318;
+}
+
+.app-navigation [aria-current='page'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.app-shell--reels {
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.app-header--overlay {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  padding: 0.75rem;
+  color: #ffffff;
+  pointer-events: none;
+}
+
+.app-header--overlay > * {
+  pointer-events: auto;
+}
+
+.app-header--overlay button {
+  border-color: rgb(255 255 255 / 55%);
+  color: #ffffff;
+  background: rgb(0 0 0 / 55%);
+}
+
+.app-header--overlay .app-navigation [aria-current='page'] {
+  color: #111827;
+  background: #ffffff;
+}
+
+.evidence-section {
+  margin-block-start: 1.5rem;
+}
+
+.evidence-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.evidence-card {
+  min-width: 0;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.evidence-card h2 {
+  margin-block: 0 0.75rem;
+}
+
+.evidence-card p {
+  margin-block: 0.5rem 0;
+}
+
+nav[aria-label='Evidence pages'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
+nav[aria-label='Evidence pages'] [aria-current='page'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+@container app-shell (min-width: 42rem) {
+  .evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container app-shell (min-width: 64rem) {
+  .evidence-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,90 @@
+# AI Failure Audit — Lab 5
+
+Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa thông tin lỗi thời) trong quá trình làm Lab 5, kèm nguyên nhân và cách sửa đã áp dụng. Không ghi lỗi giả định.
+
+## Tổng hợp
+
+| # | Task | Lỗi | Loại | Commit sửa |
+|---|---|---|---|---|
+| 1 | P0-03 | Khai báo `mongoose` trùng trong `package.json` | Code sai | `17b388d` |
+| 2 | P0-03 | `PORT` rỗng bị chuyển thành cổng `0` | Code sai | `6726d82` |
+| 3 | S2-03 | Luật repo bắt guard Firebase trước khi guard tồn tại | Kế hoạch mâu thuẫn | `438ef17` |
+| 4 | S2-03 | Commit message mất `$inc` do shell expansion | Lệnh sai | `48380bb` (amend) |
+| 5 | S3-07 | API WebMCP lỗi thời (`navigator.modelContext`, `unregisterTool`) | Kiến thức lỗi thời | `734aec7` |
+
+---
+
+## 1. P0-03: Khai báo Mongoose trùng lặp
+
+- **Prompt:** Kết nối MongoDB Atlas bằng Mongoose 8 trong P0-03.
+- **Code sai:** `package.json` khai báo `"mongoose": "^8.24.11"` hai lần.
+- **Nguyên nhân:** `npm install` đã thêm dependency vào manifest, sau đó AI vá file và thêm cùng dependency lần nữa mà không đọc lại nội dung hiện có.
+- **Cách sửa:** Xóa dòng lặp, giữ một dependency Mongoose 8; kiểm tra bằng `npm ls mongoose --depth=0` chỉ còn một package.
+
+## 2. P0-03: Giá trị PORT rỗng chọn cổng ngẫu nhiên
+
+- **Prompt:** Kết nối MongoDB Atlas bằng Mongoose 8 và nạp cấu hình server từ `.env`.
+- **Code sai:** `Number(process.env.PORT ?? 3000)` — khi `.env` có `PORT=` (chuỗi rỗng) thì kết quả là `0`, Node chọn cổng ngẫu nhiên.
+- **Nguyên nhân:** Toán tử `??` chỉ fallback với `null`/`undefined`, không fallback với chuỗi rỗng.
+- **Cách sửa:**
+  ```js
+  const port = Number(process.env.PORT || 3000);
+  ```
+
+## 3. S2-03: Luật bảo mật mâu thuẫn với thứ tự task
+
+- **Prompt:** Soạn `project-rules.md` và `TASK_DECOMPOSITION.md` cho Lab 5.
+- **Lỗi:** Mục 7.4 của `project-rules.md` do AI soạn bắt route `PATCH /api/v2/reels/:id/endorse` phải qua `verifyFirebaseToken`, nhưng middleware này nằm ở task S3-02 (Sprint 3), sau S2-03. Agent khi làm S2-03 phát hiện và dừng lại hỏi.
+- **Nguyên nhân:** AI viết luật theo trạng thái cuối của hệ thống mà không đối chiếu với thứ tự phụ thuộc giữa các task; slide Ex 1.2 cũng không yêu cầu auth cho endorse.
+- **Cách sửa:** Làm S2-03 không có guard (đúng phạm vi Ex 1.2), để TODO; sửa mục 7.4 thành "Từ Sprint 3 trở đi, các route ghi dữ liệu bắt buộc qua `verifyFirebaseToken` (route endorse ở Sprint 2 được gắn guard bổ sung tại S3-02)"; gắn guard cho endorse ở S3-02.
+
+## 4. S2-03: Commit message bị mất `$inc`
+
+- **Prompt:** Soạn sẵn lệnh git để copy chạy sau mỗi task.
+- **Lệnh sai:**
+  ```bash
+  git commit -m "feat(api): atomic $inc endorse endpoint"
+  ```
+  Kết quả lưu vào lịch sử: `feat(api): atomic  endorse endpoint`.
+- **Nguyên nhân:** Trong nháy kép, shell hiểu `$inc` là biến môi trường (rỗng) và thay bằng chuỗi rỗng. AI không escape ký tự `$`.
+- **Cách sửa:** Amend lại bằng nháy đơn (shell không expand bên trong):
+  ```bash
+  git commit --amend -m 'feat(api): atomic $inc endorse endpoint'
+  ```
+  Quy ước: message có ký tự `$` luôn dùng nháy đơn.
+
+## 5. S3-07: API WebMCP lỗi thời
+
+- **Prompt:** Đăng ký tool WebMCP read-only `searchEvidenceClips` theo `project-rules.md`.
+- **Code/luật sai:** Slide và `project-rules.md` (AI soạn theo slide) dùng:
+  ```js
+  navigator.modelContext.registerTool({ ..., readOnlyHint: true });
+  return () => navigator.modelContext.unregisterTool('searchEvidenceClips');
+  ```
+- **Nguyên nhân:** Spec WebMCP thay đổi nhanh. Spec hiện hành đặt API ở `document.modelContext`, gỡ tool bằng `AbortSignal` (không còn `unregisterTool`), và khai báo read-only qua `annotations: { readOnlyHint: true }`. `navigator.modelContext` là cách cũ, đã deprecated trên Chrome. AI và slide dựa trên bản nháp cũ.
+- **Cách sửa:** Agent đối chiếu tài liệu W3C/Chrome hiện hành và dừng lại hỏi; áp dụng cách tương thích cả hai:
+  ```js
+  const mc = document.modelContext ?? navigator.modelContext;
+  if (!mc) return;
+  const controller = new AbortController();
+  mc.registerTool(
+    { name, description, inputSchema, readOnlyHint: true,
+      annotations: { readOnlyHint: true }, execute },
+    { signal: controller.signal }
+  );
+  return () => {
+    controller.abort();
+    mc.unregisterTool?.(name); // tương thích bản cũ
+  };
+  ```
+  Cập nhật mục 8 `project-rules.md` cho khớp.
+
+---
+
+## Bài học
+
+- Luôn đọc lại file trước khi để AI vá thêm (lỗi 1).
+- Kiểm tra giá trị rỗng của biến môi trường, không chỉ `undefined` (lỗi 2).
+- Luật repo phải khớp với thứ tự phụ thuộc của task (lỗi 3).
+- Lệnh shell do AI soạn cần kiểm tra ký tự đặc biệt trước khi chạy (lỗi 4).
+- Với API web mới (WebMCP), đối chiếu spec hiện hành thay vì tin hoàn toàn vào slide hoặc AI (lỗi 5).

@@ -1,0 +1,114 @@
+.reels-feed {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory;
+  background: #080b12;
+  color: #ffffff;
+}
+
+.reel-card {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100dvh;
+  min-height: 100dvh;
+  place-items: center;
+  overflow: hidden;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #080b12;
+}
+
+.reel-card__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reel-card__play-toggle {
+  position: absolute;
+  top: 5rem;
+  right: 1rem;
+  z-index: 2;
+  border-color: rgb(255 255 255 / 55%);
+  color: #ffffff;
+  background: rgb(0 0 0 / 65%);
+}
+
+.reel-card__details {
+  position: absolute;
+  right: 1rem;
+  bottom: max(4.5rem, calc(env(safe-area-inset-bottom) + 4rem));
+  left: 1rem;
+  z-index: 1;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 65%);
+  overflow-wrap: anywhere;
+}
+
+.reel-card__details h2,
+.reel-card__details p {
+  margin: 0;
+}
+
+.reel-card__details p {
+  margin-block-start: 0.5rem;
+}
+
+.reel-card__details button {
+  color: #111827;
+  background: #ffffff;
+}
+
+.reel-card__ticker {
+  position: absolute;
+  top: 10rem;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 0.75rem;
+  background: rgb(0 0 0 / 65%);
+  white-space: nowrap;
+}
+
+.reel-card__ticker-track {
+  display: flex;
+  width: max-content;
+  animation: reel-ticker-scroll 24s linear infinite;
+  transform: translate3d(0, 0, 0);
+}
+
+.reel-card__ticker-track span {
+  flex: none;
+  padding-inline-end: 1rem;
+}
+
+@keyframes reel-ticker-scroll {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.reels-feed__status {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 1rem;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-card__ticker-track {
+    animation: none;
+    transform: none;
+  }
+}
