@@ -1,18 +1,36 @@
 import ThemeToggle from './components/ThemeToggle.jsx';
 import EvidenceGrid from './components/EvidenceGrid.jsx';
-import { useAppState } from './context/AppProvider.jsx';
+import ReelsFeed from './components/ReelsFeed.jsx';
+import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
 import './styles/App.css';
 
 export default function App() {
-  const { theme } = useAppState();
+  const { activeTab, theme } = useAppState();
+  const dispatch = useAppDispatch();
 
   return (
-    <main className="app-shell">
-      <header className="app-header">
-        <h1>Lab 5: Real-Time &amp; Agentic Web</h1>
+    <main className={activeTab === 'reels' ? 'app-shell app-shell--reels' : 'app-shell'}>
+      <header className={activeTab === 'reels' ? 'app-header app-header--overlay' : 'app-header'}>
+        {activeTab !== 'reels' && <h1>Lab 5: Real-Time &amp; Agentic Web</h1>}
+        <nav className="app-navigation" aria-label="Main navigation">
+          <button
+            type="button"
+            aria-current={activeTab === 'evidence' ? 'page' : undefined}
+            onClick={() => dispatch({ type: 'SET_ACTIVE_TAB', payload: 'evidence' })}
+          >
+            Evidence
+          </button>
+          <button
+            type="button"
+            aria-current={activeTab === 'reels' ? 'page' : undefined}
+            onClick={() => dispatch({ type: 'SET_ACTIVE_TAB', payload: 'reels' })}
+          >
+            Reels
+          </button>
+        </nav>
         <ThemeToggle isPressed={theme === 'dark'} />
       </header>
-      <EvidenceGrid />
+      {activeTab === 'reels' ? <ReelsFeed /> : <EvidenceGrid />}
     </main>
   );
 }
