@@ -92,6 +92,24 @@ button:disabled {
   gap: 0.5rem;
 }
 
+.auth-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.auth-control__status,
+.auth-control__message {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.auth-control__message {
+  flex-basis: 100%;
+  color: #b42318;
+}
+
 .app-navigation [aria-current='page'] {
   border-color: var(--accent);
   color: var(--accent-text);

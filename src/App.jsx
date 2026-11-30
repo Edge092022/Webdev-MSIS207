@@ -1,4 +1,5 @@
 import ThemeToggle from './components/ThemeToggle.jsx';
+import AuthButton from './components/AuthButton.jsx';
 import EvidenceGrid from './components/EvidenceGrid.jsx';
 import ReelsFeed from './components/ReelsFeed.jsx';
 import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
@@ -28,6 +29,7 @@ export default function App() {
             Reels
           </button>
         </nav>
+        <AuthButton />
         <ThemeToggle isPressed={theme === 'dark'} />
       </header>
       {activeTab === 'reels' ? <ReelsFeed /> : <EvidenceGrid />}

@@ -55,7 +55,7 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| S3-01 | Firebase v10 modular client: `initializeApp`, `getAuth`, `GoogleAuthProvider`; nút đăng nhập/đăng xuất | `src/lib/firebase.js`, `src/components/AuthButton.jsx` | Đăng nhập Google được, key từ `VITE_FIREBASE_*` | Đăng nhập thử | 40' | `feat(auth): firebase v10 modular google sign-in` | Todo |
+| S3-01 | Firebase v10 modular client: `initializeApp`, `getAuth`, `GoogleAuthProvider`; nút đăng nhập/đăng xuất | `src/lib/firebase.js`, `src/components/AuthButton.jsx` | Đăng nhập Google được, key từ `VITE_FIREBASE_*` | Đăng nhập thử | 40' | `feat(auth): firebase v10 modular google sign-in` | Done |
 | S3-02 | Middleware `verifyFirebaseToken` (firebase-admin), 401 khi thiếu/sai token | `server/middleware/verifyFirebaseToken.js` | Không token → 401, token đúng → `req.user` | curl không có header → 401 | 30' | `feat(server): firebase admin bearer token guard` | Todo |
 | S3-03 | Model `Message` (roomId, text, senderUid, senderName, role, timestamps) + `POST/GET /api/v2/rooms/:roomId/messages` có guard | `server/models/Message.js`, `server/routes/messages.js` | Lưu được, text bị giới hạn độ dài | curl/Postman | 30' | `feat(api): message model and guarded chat routes` | Todo |
 | S3-04 | Change Stream `Message.watch` insert → `pusher.trigger('room-${roomId}', 'chat-message', …)`, có `on('error')` reconnect | `server/changeStream.js` | Insert trực tiếp trên Atlas → client nhận được | Insert trong Atlas UI | 40' | `feat(realtime): mongodb change stream to pusher broadcast` | Todo |
