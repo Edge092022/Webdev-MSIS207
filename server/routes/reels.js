@@ -11,4 +11,19 @@ reelsRouter.get('/', async (_req, res) => {
   res.status(200).json(reels);
 });
 
+// TODO(S3-02): Add verifyFirebaseToken to this write route.
+reelsRouter.patch('/:id/endorse', async (req, res) => {
+  const reel = await EvidenceReel.findByIdAndUpdate(
+    req.params.id,
+    { $inc: { endorsements: 1 } },
+    { new: true, runValidators: true },
+  );
+
+  if (!reel) {
+    return res.status(404).json({ error: 'Evidence reel not found.' });
+  }
+
+  return res.status(200).json(reel);
+});
+
 export default reelsRouter;

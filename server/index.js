@@ -1,5 +1,6 @@
 import express from 'express';
 import { connectDatabase } from './db.js';
+import { errorHandler } from './middleware/errorHandler.js';
 import reelsRouter from './routes/reels.js';
 
 const app = express();
@@ -10,6 +11,8 @@ app.use('/api/v2/reels', reelsRouter);
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });
 });
+
+app.use(errorHandler);
 
 await connectDatabase();
 
