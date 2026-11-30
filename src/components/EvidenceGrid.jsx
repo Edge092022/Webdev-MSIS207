@@ -30,7 +30,7 @@ export default function EvidenceGrid() {
   }, [filteredItems, page, pageSize]);
 
   return (
-    <section aria-label="Evidence">
+    <section className="evidence-section" aria-label="Evidence">
       {visibleItems.length > 0 ? (
         <div className="evidence-grid">
           {visibleItems.map((item) => (
