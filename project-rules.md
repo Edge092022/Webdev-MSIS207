@@ -100,7 +100,7 @@ uits3t-lab5-realtime-agentic/
 1. **Không commit secret.** `.env` nằm trong `.gitignore`. `.env.example` chỉ có tên key.
 2. Biến phía client bắt đầu bằng `VITE_` (`VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER`, `VITE_FIREBASE_*`, `VITE_API_URL`). Secret server (`PUSHER_SECRET`, `MONGODB_URI`, service account Firebase) chỉ ở server qua `process.env`.
 3. Firebase client: `initializeApp`, `getAuth`, `GoogleAuthProvider`, `signInWithPopup` (import từ `firebase/app` và `firebase/auth`).
-4. Server: middleware `verifyFirebaseToken` đọc `Authorization: Bearer <idToken>` và verify bằng `firebase-admin`. Route ghi dữ liệu (POST message, PATCH endorse, POST signature) bắt buộc qua middleware này.
+4. Server: middleware `verifyFirebaseToken` đọc `Authorization: Bearer <idToken>` và verify bằng `firebase-admin`. Từ Sprint 3 trở đi, các route ghi dữ liệu bắt buộc qua `verifyFirebaseToken` (route endorse ở Sprint 2 được gắn guard bổ sung tại S3-02).
 5. Nội dung chat là **dữ liệu không tin cậy**: sanitize khi hiển thị (React escape mặc định, cấm `dangerouslySetInnerHTML`), giới hạn độ dài.
 6. Trước mỗi commit chạy `git diff --cached` để kiểm tra không lọt key.
 
