@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppDispatch, useAppState } from '../context/AppProvider.jsx';
 import ReelCard from './ReelCard.jsx';
 import '../styles/Reels.css';
@@ -8,6 +8,14 @@ export default function ReelsFeed() {
   const dispatch = useAppDispatch();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const activeVideoRef = useRef(null);
+
+  const requestPlayback = useCallback((video) => {
+    if (activeVideoRef.current && activeVideoRef.current !== video) {
+      activeVideoRef.current.pause();
+    }
+    activeVideoRef.current = video;
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -41,7 +49,11 @@ export default function ReelsFeed() {
     }
 
     loadReels();
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      activeVideoRef.current?.pause();
+      activeVideoRef.current = null;
+    };
   }, [dispatch]);
 
   return (
@@ -52,7 +64,9 @@ export default function ReelsFeed() {
         <p className="reels-feed__status">No reels available.</p>
       )}
       {!error &&
-        evidenceList.map((reel) => <ReelCard key={reel._id} reel={reel} />)}
+        evidenceList.map((reel) => (
+          <ReelCard key={reel._id} reel={reel} onRequestPlay={requestPlayback} />
+        ))}
     </section>
   );
 }

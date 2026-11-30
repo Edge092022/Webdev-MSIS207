@@ -30,6 +30,16 @@
   object-fit: cover;
 }
 
+.reel-card__play-toggle {
+  position: absolute;
+  top: 5rem;
+  right: 1rem;
+  z-index: 2;
+  border-color: rgb(255 255 255 / 55%);
+  color: #ffffff;
+  background: rgb(0 0 0 / 65%);
+}
+
 .reel-card__details {
   position: absolute;
   right: 1rem;
