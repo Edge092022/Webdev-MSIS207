@@ -1,4 +1,5 @@
 import express from 'express';
+import { startMessageChangeStream } from './changeStream.js';
 import { connectDatabase } from './db.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import messagesRouter from './routes/messages.js';
@@ -18,6 +19,7 @@ app.get('/api/health', (_req, res) => {
 app.use(errorHandler);
 
 await connectDatabase();
+startMessageChangeStream();
 
 app.listen(port, '0.0.0.0', () => {
   console.log(`API server listening on port ${port}`);
