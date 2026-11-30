@@ -5,12 +5,14 @@ import EvidenceGrid from './components/EvidenceGrid.jsx';
 import ReelsFeed from './components/ReelsFeed.jsx';
 import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
 import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
+import { useWebMcpChatTools } from './hooks/useWebMcpChatTools.js';
 import './styles/App.css';
 
 export default function App() {
-  const { activeTab, theme } = useAppState();
+  const { activeRoom, activeTab, theme } = useAppState();
   const dispatch = useAppDispatch();
   useEvidenceMcp();
+  useWebMcpChatTools(activeRoom);
 
   return (
     <main className={activeTab === 'reels' ? 'app-shell app-shell--reels' : 'app-shell'}>
