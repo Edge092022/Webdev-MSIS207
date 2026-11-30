@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { verifyFirebaseToken } from '../middleware/verifyFirebaseToken.js';
 import EvidenceReel from '../models/EvidenceReel.js';
 
 const reelsRouter = Router();
@@ -11,8 +12,7 @@ reelsRouter.get('/', async (_req, res) => {
   res.status(200).json(reels);
 });
 
-// TODO(S3-02): Add verifyFirebaseToken to this write route.
-reelsRouter.patch('/:id/endorse', async (req, res) => {
+reelsRouter.patch('/:id/endorse', verifyFirebaseToken, async (req, res) => {
   const reel = await EvidenceReel.findByIdAndUpdate(
     req.params.id,
     { $inc: { endorsements: 1 } },
