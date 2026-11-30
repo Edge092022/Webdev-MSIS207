@@ -2,6 +2,20 @@ import { auth } from './firebase.js';
 
 const apiBaseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
+export async function getEvidenceReels({ signal } = {}) {
+  const response = await fetch(`${apiBaseUrl}/api/v2/reels`, { signal });
+  const reels = await response.json();
+
+  if (!response.ok) {
+    throw new Error(reels?.error || `Could not load evidence clips (HTTP ${response.status}).`);
+  }
+  if (!Array.isArray(reels) || reels.some((reel) => !reel?._id || typeof reel.title !== 'string')) {
+    throw new Error('The evidence API returned an invalid response.');
+  }
+
+  return reels;
+}
+
 async function authenticatedRequest(path, options, fallbackMessage) {
   const user = auth?.currentUser;
   if (!user) {
