@@ -13,6 +13,8 @@ export function appReducer(state = initialState, action) {
   switch (action.type) {
     case 'SET_THEME':
       return { ...state, theme: action.payload };
+    case 'TOGGLE_THEME':
+      return { ...state, theme: state.theme === 'dark' ? 'light' : 'dark' };
     case 'SET_ACTIVE_TAB':
       return { ...state, activeTab: action.payload };
     case 'SET_EVIDENCE_LIST':
