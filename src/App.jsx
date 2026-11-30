@@ -1,5 +1,6 @@
 import ThemeToggle from './components/ThemeToggle.jsx';
 import AuthButton from './components/AuthButton.jsx';
+import ChatWorkspace from './components/ChatWorkspace.jsx';
 import EvidenceGrid from './components/EvidenceGrid.jsx';
 import ReelsFeed from './components/ReelsFeed.jsx';
 import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
@@ -28,11 +29,24 @@ export default function App() {
           >
             Reels
           </button>
+          <button
+            type="button"
+            aria-current={activeTab === 'chat' ? 'page' : undefined}
+            onClick={() => dispatch({ type: 'SET_ACTIVE_TAB', payload: 'chat' })}
+          >
+            Chat
+          </button>
         </nav>
         <AuthButton />
         <ThemeToggle isPressed={theme === 'dark'} />
       </header>
-      {activeTab === 'reels' ? <ReelsFeed /> : <EvidenceGrid />}
+      {activeTab === 'reels' ? (
+        <ReelsFeed />
+      ) : activeTab === 'chat' ? (
+        <ChatWorkspace />
+      ) : (
+        <EvidenceGrid />
+      )}
     </main>
   );
 }

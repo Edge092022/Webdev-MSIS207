@@ -1,22 +1,84 @@
+import { auth } from './firebase.js';
+
 const apiBaseUrl = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
-export async function endorseReel(id, { signal }) {
+async function authenticatedRequest(path, options, fallbackMessage) {
+  const user = auth?.currentUser;
+  if (!user) {
+    throw new Error('Sign in with Google to use this feature.');
+  }
+
+  const token = await user.getIdToken();
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || `${fallbackMessage} (HTTP ${response.status}).`);
+  }
+
+  return result;
+}
+
+export async function endorseReel(id, { signal } = {}) {
   if (!id) {
     throw new Error('A reel ID is required to endorse a reel.');
   }
 
-  const response = await fetch(
-    `${apiBaseUrl}/api/v2/reels/${encodeURIComponent(id)}/endorse`,
+  const reel = await authenticatedRequest(
+    `/api/v2/reels/${encodeURIComponent(id)}/endorse`,
     { method: 'PATCH', signal },
+    'Endorse request failed',
   );
-  const reel = await response.json();
-
-  if (!response.ok) {
-    throw new Error(reel.error || `Endorse request failed (HTTP ${response.status}).`);
-  }
   if (!Number.isFinite(reel.endorsements)) {
     throw new Error('The endorse API returned an invalid response.');
   }
 
   return reel;
+}
+
+export async function getRoomMessages(roomId, { signal } = {}) {
+  if (!roomId) {
+    throw new Error('A room ID is required to load messages.');
+  }
+
+  const messages = await authenticatedRequest(
+    `/api/v2/rooms/${encodeURIComponent(roomId)}/messages`,
+    { method: 'GET', signal },
+    'Could not load messages',
+  );
+  if (!Array.isArray(messages) || messages.some((message) => !message?._id)) {
+    throw new Error('The messages API returned an invalid response.');
+  }
+
+  return messages;
+}
+
+export async function sendRoomMessage(roomId, text) {
+  if (!roomId) {
+    throw new Error('A room ID is required to send a message.');
+  }
+  if (typeof text !== 'string' || !text.trim()) {
+    throw new Error('Message text is required.');
+  }
+
+  const message = await authenticatedRequest(
+    `/api/v2/rooms/${encodeURIComponent(roomId)}/messages`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: text.trim() }),
+    },
+    'Could not send message',
+  );
+  if (!message?._id) {
+    throw new Error('The message API returned an invalid response.');
+  }
+
+  return message;
 }

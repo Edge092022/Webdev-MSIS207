@@ -48,6 +48,26 @@ export function appReducer(state = initialState, action) {
 
       return { ...state, messages: [...state.messages, message] };
     }
+    case 'MERGE_MESSAGES': {
+      const messagesById = new Map();
+      for (const message of state.messages) {
+        if (message._id != null) {
+          messagesById.set(message._id, message);
+        }
+      }
+      for (const message of action.payload) {
+        if (message._id != null && !messagesById.has(message._id)) {
+          messagesById.set(message._id, message);
+        }
+      }
+
+      const messages = [...messagesById.values()].sort(
+        (first, second) =>
+          new Date(first.createdAt ?? 0).getTime() -
+          new Date(second.createdAt ?? 0).getTime(),
+      );
+      return { ...state, messages };
+    }
     default:
       return state;
   }
