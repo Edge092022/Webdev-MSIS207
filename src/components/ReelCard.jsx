@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAppDispatch } from '../context/AppProvider.jsx';
+import { endorseReel } from '../lib/api.js';
 
 export default function ReelCard({ reel, onRequestPlay }) {
   const cardRef = useRef(null);
   const videoRef = useRef(null);
+  const endorseControllerRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackError, setPlaybackError] = useState('');
+  const [endorseError, setEndorseError] = useState('');
+  const [isEndorsing, setIsEndorsing] = useState(false);
+  const dispatch = useAppDispatch();
 
   const startPlayback = useCallback(() => {
     const video = videoRef.current;
@@ -31,6 +37,39 @@ export default function ReelCard({ reel, onRequestPlay }) {
           });
       });
   }, [onRequestPlay]);
+
+  const handleEndorse = useCallback(async () => {
+    if (endorseControllerRef.current) {
+      return;
+    }
+
+    const controller = new AbortController();
+    endorseControllerRef.current = controller;
+    setIsEndorsing(true);
+    setEndorseError('');
+
+    try {
+      const updatedReel = await endorseReel(reel._id, { signal: controller.signal });
+      dispatch({ type: 'UPDATE_EVIDENCE_REEL', payload: updatedReel });
+    } catch (requestError) {
+      if (requestError.name !== 'AbortError') {
+        setEndorseError(requestError.message || 'Could not endorse this reel.');
+      }
+    } finally {
+      if (endorseControllerRef.current === controller) {
+        endorseControllerRef.current = null;
+        setIsEndorsing(false);
+      }
+    }
+  }, [dispatch, reel._id]);
+
+  useEffect(() => {
+    return () => {
+      const controller = endorseControllerRef.current;
+      endorseControllerRef.current = null;
+      controller?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const card = cardRef.current;
@@ -96,6 +135,17 @@ export default function ReelCard({ reel, onRequestPlay }) {
         </p>
         <p>{reel.fps} FPS · {reel.verticalRecoilDeg}° vertical recoil</p>
         {playbackError && <p role="status">{playbackError}</p>}
+        <p>Endorsements: {reel.endorsements ?? 0}</p>
+        <button type="button" disabled={isEndorsing} onClick={handleEndorse}>
+          {isEndorsing ? 'Endorsing…' : `Endorse ${reel.endorsements ?? 0}`}
+        </button>
+        {endorseError && <p role="alert">{endorseError}</p>}
+      </div>
+      <div className="reel-card__ticker" aria-hidden="true">
+        <div className="reel-card__ticker-track">
+          <span>COMMUNITY EVIDENCE | REVIEW THE CLIP | SUPPORT TRANSPARENT APPEALS | </span>
+          <span>COMMUNITY EVIDENCE | REVIEW THE CLIP | SUPPORT TRANSPARENT APPEALS | </span>
+        </div>
       </div>
     </article>
   );

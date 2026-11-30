@@ -49,7 +49,7 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 | S2-03 | `PATCH /api/v2/reels/:id/endorse` dùng `$inc` atomic, 404 nếu không có, error middleware chung | `server/routes/reels.js`, `server/middleware/errorHandler.js` | Không có read-modify-write | Stress test: 50 request song song → tăng đúng 50 | 30' | `feat(api): atomic $inc endorse endpoint` | Done |
 | S2-04 | `ReelsFeed` + `ReelCard`: `100dvh`, `scroll-snap`, `object-fit: cover` | `src/components/ReelsFeed.jsx`, `ReelCard.jsx`, `src/styles/Reels.css` | Mỗi lần cuộn snap đúng 1 reel | Cuộn thử trên mobile view | 40' | `feat(reels): vertical scroll-snap feed layout` | Done |
 | S2-05 | Autoplay `IntersectionObserver(0.75)` + `play().catch()` → muted, pause khi ra khỏi màn hình, `disconnect()` khi unmount; nút play/pause `aria-pressed` | `ReelCard.jsx` | Chỉ 1 video phát tại 1 thời điểm | Cuộn nhanh → video cũ dừng | 40' | `feat(reels): intersection observer autoplay lifecycle` | Done |
-| S2-06 | Nút Endorse gọi PATCH (có `AbortController`), cập nhật số từ response; ticker `@keyframes` + reduced-motion | `ReelCard.jsx`, `src/lib/api.js`, `Reels.css` | Số đếm khớp DB, ticker tắt khi reduced-motion | Bấm liên tục + bật reduced-motion trong DevTools | 40' | `feat(reels): wire endorse button and css ticker` | Todo |
+| S2-06 | Nút Endorse gọi PATCH (có `AbortController`), cập nhật số từ response; ticker `@keyframes` + reduced-motion | `ReelCard.jsx`, `src/lib/api.js`, `Reels.css` | Số đếm khớp DB, ticker tắt khi reduced-motion | Bấm liên tục + bật reduced-motion trong DevTools | 40' | `feat(reels): wire endorse button and css ticker` | Done |
 
 ## S3 — Sprint 3: Real-Time Agentic Chat (Ex 2.1, 2.2, 3.1, 3.2)
 

@@ -19,6 +19,16 @@ export function appReducer(state = initialState, action) {
       return { ...state, activeTab: action.payload };
     case 'SET_EVIDENCE_LIST':
       return { ...state, evidenceList: action.payload };
+    case 'UPDATE_EVIDENCE_REEL': {
+      const index = state.evidenceList.findIndex((item) => item._id === action.payload._id);
+      if (index === -1) {
+        return state;
+      }
+
+      const evidenceList = state.evidenceList.slice();
+      evidenceList[index] = { ...evidenceList[index], ...action.payload };
+      return { ...state, evidenceList };
+    }
     case 'SET_FILTER':
       return { ...state, filterTag: action.payload, currentPage: 1 };
     case 'SET_PAGE':

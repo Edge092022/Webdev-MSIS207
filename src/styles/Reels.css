@@ -61,6 +61,41 @@
   margin-block-start: 0.5rem;
 }
 
+.reel-card__details button {
+  color: #111827;
+  background: #ffffff;
+}
+
+.reel-card__ticker {
+  position: absolute;
+  top: 10rem;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  overflow: hidden;
+  padding-block: 0.75rem;
+  background: rgb(0 0 0 / 65%);
+  white-space: nowrap;
+}
+
+.reel-card__ticker-track {
+  display: flex;
+  width: max-content;
+  animation: reel-ticker-scroll 24s linear infinite;
+  transform: translate3d(0, 0, 0);
+}
+
+.reel-card__ticker-track span {
+  flex: none;
+  padding-inline-end: 1rem;
+}
+
+@keyframes reel-ticker-scroll {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 .reels-feed__status {
   position: absolute;
   inset: 50% auto auto 50%;
@@ -69,4 +104,11 @@
   padding: 1rem;
   transform: translate(-50%, -50%);
   text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel-card__ticker-track {
+    animation: none;
+    transform: none;
+  }
 }
