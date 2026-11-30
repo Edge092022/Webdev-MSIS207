@@ -28,7 +28,7 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 | P0-01 | Khởi tạo Vite React 19 + thư mục `server/` (Express 5, ESM) | `package.json`, `vite.config.js`, `server/index.js` | `npm run dev` chạy client và server, `GET /api/health` trả 200 | Trình duyệt + curl | 30' | `chore: scaffold vite react 19 and express 5 server` | Done |
 | P0-02 | `.gitignore`, `.env.example` (đủ key, không có giá trị) | `.gitignore`, `.env.example` | `.env` không xuất hiện trong `git status` | `git status` | 10' | `chore: add env example and gitignore` | Done |
 | P0-03 | Kết nối MongoDB Atlas (replica set) bằng Mongoose 8, không có option cũ | `server/db.js` | Log "connected", thử `watch()` không lỗi | Chạy server | 30' | `feat(server): connect mongodb atlas with mongoose 8` | Done |
-| P0-04 | Thêm `project-rules.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md` (khung), `README.md` | root | Đủ 4 file | Xem repo | 15' | `docs: add project rules, task decomposition and audit template` | Todo |
+| P0-04 | Thêm `project-rules.md`, `TASK_DECOMPOSITION.md`, `AI_FAILURE_AUDIT.md` (khung), `README.md` | root | Đủ 4 file | Xem repo | 15' | `docs: add project rules, task decomposition and audit template` | Done |
 
 ## S1 — Sprint 1: Evidence Dashboard Shell (Ex 0.1 + 0.2)
 

@@ -15,3 +15,14 @@ Ghi lại lỗi AI thực tế, nguyên nhân và cách sửa; không thêm lỗ
 - Code sai: `Number(process.env.PORT ?? 3000)` dùng giá trị rỗng trong `.env.example`, chuyển thành `0`.
 - Nguyên nhân: Toán tử `??` không fallback khi biến môi trường là chuỗi rỗng; Node nạp giá trị này từ file `.env`.
 - Cách sửa: Dùng `Number(process.env.PORT || 3000)` để giá trị rỗng dùng cổng mặc định 3000.
+
+## Mẫu ghi nhận lỗi mới
+
+Sao chép mẫu này cho mỗi lỗi AI đã xảy ra; không ghi lỗi giả định.
+
+### <Task ID>: <mô tả ngắn>
+
+- Prompt:
+- Code sai:
+- Nguyên nhân:
+- Cách sửa:
