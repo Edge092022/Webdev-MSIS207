@@ -9,11 +9,4 @@ export async function connectDatabase() {
   await mongoose.connect(uri);
   console.log('MongoDB connected.');
 
-  const changeStream = mongoose.connection.watch([], { maxAwaitTimeMS: 1000 });
-  try {
-    await changeStream.hasNext();
-    console.log('MongoDB Change Streams available.');
-  } finally {
-    await changeStream.close();
-  }
 }
