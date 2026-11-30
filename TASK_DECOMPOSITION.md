@@ -44,7 +44,7 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| S2-01 | Model `EvidenceReel` (title, videoUrl, fps, verticalRecoilDeg, playerTag, stage, endorsements Number min 0, timestamps) + index `{createdAt:-1, endorsements:-1}` | `server/models/EvidenceReel.js` | Schema đúng kiểu, không còn `likes: String` | Tạo thử 1 doc | 20' | `feat(server): add EvidenceReel mongoose 8 schema` | Todo |
+| S2-01 | Model `EvidenceReel` (title, videoUrl, fps, verticalRecoilDeg, playerTag, stage, endorsements Number min 0, timestamps) + index `{createdAt:-1, endorsements:-1}` | `server/models/EvidenceReel.js` | Schema đúng kiểu, không còn `likes: String` | Tạo thử 1 doc | 20' | `feat(server): add EvidenceReel mongoose 8 schema` | Done |
 | S2-02 | Seed data (6–10 reel, video ngắn hợp lệ) + `GET /api/v2/reels` | `server/seed.js`, `server/routes/reels.js` | API trả mảng có `_id` | curl | 30' | `feat(api): add reels list endpoint and seed data` | Todo |
 | S2-03 | `PATCH /api/v2/reels/:id/endorse` dùng `$inc` atomic, 404 nếu không có, error middleware chung | `server/routes/reels.js`, `server/middleware/errorHandler.js` | Không có read-modify-write | Stress test: 50 request song song → tăng đúng 50 | 30' | `feat(api): atomic $inc endorse endpoint` | Todo |
 | S2-04 | `ReelsFeed` + `ReelCard`: `100dvh`, `scroll-snap`, `object-fit: cover` | `src/components/ReelsFeed.jsx`, `ReelCard.jsx`, `src/styles/Reels.css` | Mỗi lần cuộn snap đúng 1 reel | Cuộn thử trên mobile view | 40' | `feat(reels): vertical scroll-snap feed layout` | Todo |
