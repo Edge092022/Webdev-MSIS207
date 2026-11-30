@@ -1,8 +1,11 @@
 import express from 'express';
 import { connectDatabase } from './db.js';
+import reelsRouter from './routes/reels.js';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
+
+app.use('/api/v2/reels', reelsRouter);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ status: 'ok' });
