@@ -13,6 +13,7 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 | 5 | S3-07 | API WebMCP lỗi thời (`navigator.modelContext`, `unregisterTool`) | Kiến thức lỗi thời | `734aec7` |
 | 6 | HW1-01, HW1-02 | Lệnh kiểm chứng "chờ DB" thiếu nạp `.env` | Lệnh sai | `docs(audit): log env-file omission in verification commands` |
 | 7 | HW1-04 | HUD làm tròn fps làm số hiển thị mâu thuẫn với badge ở biên | Code sai | `feat(reels): recoil telemetry hud overlay` |
+| 8 | HW1-04 | HUD `position: absolute` bị header fixed đè | Code sai (layout) | `fix(reels): move telemetry hud out of header overlay` |
 
 ---
 
@@ -111,6 +112,25 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
   const fpsText = Number.isFinite(fps) ? String(fps) : DASH;
   ```
 
+## 8. HW1-04: HUD absolute bị header fixed đè
+
+- **Prompt:** Làm HW1-04 `RecoilTelemetryHud` overlay trên `ReelCard`.
+- **Code sai:**
+  ```css
+  .telemetry-hud { position: absolute; top: 1rem; left: 1rem; z-index: 1; ... }
+  ```
+  Ở tab Reels, `.app-header--overlay` là `position: fixed; top: 0; z-index: 3`, cao ~68px ở 768–1280px và ~128px ở 375px (nav xuống nhiều hàng). HUD ở `top: 1rem` nằm ngay dưới nút nav; nếu dời xuống thì lại đụng ticker ở `top: 10rem`.
+- **Nguyên nhân:** AI chỉ đọc `Reels.css` và `ReelCard.jsx`, không đọc `App.css` để biết header overlay fixed, và không kiểm tra layout ở màn hẹp; kiểm chứng HW1-04 chỉ gồm grep, tương phản và SSR (không có layout thật). Phát hiện khi đọc `App.jsx`/`App.css` lúc làm HW1-05.
+- **Cách sửa:** Gộp HUD vào `.reel-card__details` (đứng trên tiêu đề), bỏ `position: absolute` để HUD theo dòng chảy bình thường; khung details neo ở đáy nên không chồng lên header, nav hay ticker ở mọi bề rộng:
+  ```jsx
+  <div className="reel-card__details">
+    <RecoilTelemetryHud reel={reel} />
+    <h2>{reel.title}</h2>
+  ```
+  ```css
+  .telemetry-hud { margin-block-end: 0.75rem; padding: 0.75rem; ... }
+  ```
+
 ---
 
 ## Bài học
@@ -122,3 +142,4 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 - Với API web mới (WebMCP), đối chiếu spec hiện hành thay vì tin hoàn toàn vào slide hoặc AI (lỗi 5).
 - Trước khi soạn lệnh chạy tay, đọc `package.json` để biết cách repo nạp `.env` (lỗi 6).
 - Làm tròn khi hiển thị không được làm mất phần số quyết định ngưỡng; luôn thử ca biên trên UI, không chỉ trong lib (lỗi 7).
+- Trước khi đặt phần tử `absolute`/`fixed`, đọc toàn bộ lớp overlay đang có (header, ticker) và kiểm tra ở 375/768/1280px (lỗi 8).

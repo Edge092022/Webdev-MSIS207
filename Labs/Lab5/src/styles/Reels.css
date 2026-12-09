@@ -96,14 +96,12 @@
   }
 }
 
-/* Recoil telemetry HUD (HW1-04). Nền 80% đen: trường hợp xấu nhất (video trắng phía sau)
-   nền thực tế là #333333; mọi màu chữ dưới đây đạt ≥ 4.5:1 trên #333333. */
+/* Recoil telemetry HUD (HW1-04). Nằm trong .reel-card__details, theo dòng chảy bình thường
+   (không absolute) nên không bị header fixed / ticker đè ở mọi bề rộng màn hình.
+   Nền 80% đen phủ trên nền details 65% đen: trường hợp xấu nhất (video trắng phía sau)
+   nền thực tế còn tối hơn #333333; mọi màu chữ dưới đây đạt ≥ 4.5:1 trên #333333. */
 .telemetry-hud {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
-  z-index: 1;
-  width: min(22rem, calc(100% - 8rem));
+  margin-block-end: 0.75rem;
   padding: 0.75rem;
   border-radius: 0.75rem;
   color: #ffffff;

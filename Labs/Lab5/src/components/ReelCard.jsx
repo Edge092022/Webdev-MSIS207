@@ -114,7 +114,6 @@ export default function ReelCard({ reel, onRequestPlay }) {
         }}
         onPause={() => setIsPlaying(false)}
       />
-      <RecoilTelemetryHud reel={reel} />
       <button
         type="button"
         className="reel-card__play-toggle"
@@ -131,6 +130,8 @@ export default function ReelCard({ reel, onRequestPlay }) {
         {isPlaying ? 'Pause' : 'Play'}
       </button>
       <div className="reel-card__details">
+        {/* HUD nằm trong khung details (không absolute) để không bị header fixed đè. */}
+        <RecoilTelemetryHud reel={reel} />
         <h2>{reel.title}</h2>
         <p>
           {reel.playerTag} · {reel.stage}
