@@ -12,6 +12,7 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 | 4 | S2-03 | Commit message mất `$inc` do shell expansion | Lệnh sai | `48380bb` (amend) |
 | 5 | S3-07 | API WebMCP lỗi thời (`navigator.modelContext`, `unregisterTool`) | Kiến thức lỗi thời | `734aec7` |
 | 6 | HW1-01, HW1-02 | Lệnh kiểm chứng "chờ DB" thiếu nạp `.env` | Lệnh sai | `docs(audit): log env-file omission in verification commands` |
+| 7 | HW1-04 | HUD làm tròn fps làm số hiển thị mâu thuẫn với badge ở biên | Code sai | `feat(reels): recoil telemetry hud overlay` |
 
 ---
 
@@ -96,6 +97,20 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
   npm run seed
   ```
 
+## 7. HW1-04: HUD làm tròn fps mâu thuẫn với badge
+
+- **Prompt:** Làm HW1-04 `RecoilTelemetryHud` hiển thị fps, recoil, syncOffsetMs và badge dùng chung `telemetry.js`.
+- **Code sai:**
+  ```js
+  const fpsText = formatNumber(fps, 1, ''); // fps.toFixed(1)
+  ```
+  Với `fps = 59.39`: badge là `MARGINAL` (vì < 59.4) nhưng HUD hiện "59.4", trông như phải là `NOMINAL`.
+- **Nguyên nhân:** AI format mọi số cùng một kiểu `toFixed` cho gọn mà không đối chiếu với ngưỡng 59.4 có 1 chữ số thập phân; làm tròn ở lớp hiển thị làm mất đúng phần quyết định badge. Phát hiện khi tự rà code, trước khi bàn giao.
+- **Cách sửa:** Hiện fps nguyên giá trị (badge và số luôn khớp); kiểm chứng thêm ca biên 59.39:
+  ```js
+  const fpsText = Number.isFinite(fps) ? String(fps) : DASH;
+  ```
+
 ---
 
 ## Bài học
@@ -106,3 +121,4 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 - Lệnh shell do AI soạn cần kiểm tra ký tự đặc biệt trước khi chạy (lỗi 4).
 - Với API web mới (WebMCP), đối chiếu spec hiện hành thay vì tin hoàn toàn vào slide hoặc AI (lỗi 5).
 - Trước khi soạn lệnh chạy tay, đọc `package.json` để biết cách repo nạp `.env` (lỗi 6).
+- Làm tròn khi hiển thị không được làm mất phần số quyết định ngưỡng; luôn thử ca biên trên UI, không chỉ trong lib (lỗi 7).

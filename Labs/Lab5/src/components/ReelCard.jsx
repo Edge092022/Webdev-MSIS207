@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppDispatch } from '../context/AppProvider.jsx';
 import { endorseReel } from '../lib/api.js';
+import RecoilTelemetryHud from './RecoilTelemetryHud.jsx';
 
 export default function ReelCard({ reel, onRequestPlay }) {
   const cardRef = useRef(null);
@@ -113,6 +114,7 @@ export default function ReelCard({ reel, onRequestPlay }) {
         }}
         onPause={() => setIsPlaying(false)}
       />
+      <RecoilTelemetryHud reel={reel} />
       <button
         type="button"
         className="reel-card__play-toggle"
@@ -133,7 +135,6 @@ export default function ReelCard({ reel, onRequestPlay }) {
         <p>
           {reel.playerTag} · {reel.stage}
         </p>
-        <p>{reel.fps} FPS · {reel.verticalRecoilDeg}° vertical recoil</p>
         {playbackError && <p role="status">{playbackError}</p>}
         <p>Endorsements: {reel.endorsements ?? 0}</p>
         <button type="button" disabled={isEndorsing} onClick={handleEndorse}>
