@@ -6,6 +6,7 @@ import ReelsFeed from './components/ReelsFeed.jsx';
 import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
 import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
 import { useWebMcpChatTools } from './hooks/useWebMcpChatTools.js';
+import { useWebMcpRegistry } from './hooks/useWebMcpRegistry.js';
 import './styles/App.css';
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
   const dispatch = useAppDispatch();
   useEvidenceMcp();
   useWebMcpChatTools(activeRoom);
+  useWebMcpRegistry();
 
   return (
     <main className={activeTab === 'reels' ? 'app-shell app-shell--reels' : 'app-shell'}>
