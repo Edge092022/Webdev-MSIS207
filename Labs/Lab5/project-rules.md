@@ -180,6 +180,7 @@ Labs/Lab5/
 2. HUD tính trong render (`useMemo` nếu cần), không `useEffect`. Marquee dùng `@keyframes` + tắt khi `prefers-reduced-motion`.
 3. Schema `EvidenceReel`: `syncOffsetMs` là `Number`, required, **không** `min`. Quy ước dấu: dương = handcam chậm hơn game (đi sau), âm = handcam đi trước.
 4. `zone` là `String`, required, trim, **không** enum. `calcZoneDelta` gặp zone không có trong bảng thì trả `0`, không throw.
+5. Mở rộng so với slide: `getFpsBadge` trả `'UNKNOWN'` khi fps không phải số hữu hạn (`Number.isFinite`, không ép kiểu, không throw), vì thiếu dữ liệu không được gắn nhãn DESYNC cho người thật. `calcZoneDelta` trả `null` khi recoil không hữu hạn (ưu tiên hơn zone lạ). Lib không làm tròn; UI tự format.
 
 ### 13.3 Chữ ký appeal idempotent (HW1)
 
