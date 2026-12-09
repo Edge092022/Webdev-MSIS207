@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppDispatch } from '../context/AppProvider.jsx';
-import { endorseReel } from '../lib/api.js';
+import { signAppeal } from '../lib/api.js';
+import { auth } from '../lib/firebase.js';
 import RecoilTelemetryHud from './RecoilTelemetryHud.jsx';
 
 export default function ReelCard({ reel, onRequestPlay }) {
   const cardRef = useRef(null);
   const videoRef = useRef(null);
-  const endorseControllerRef = useRef(null);
+  const signControllerRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackError, setPlaybackError] = useState('');
-  const [endorseError, setEndorseError] = useState('');
-  const [isEndorsing, setIsEndorsing] = useState(false);
+  const [signError, setSignError] = useState('');
+  const [isSigning, setIsSigning] = useState(false);
+  // uid đã ký reel này trong phiên; so với user hiện tại để đổi tài khoản thì không hiện "Signed" sai.
+  const [signedUid, setSignedUid] = useState(null);
+  const currentUid = auth?.currentUser?.uid ?? null;
+  const isSigned = signedUid !== null && signedUid === currentUid;
   const dispatch = useAppDispatch();
 
   const startPlayback = useCallback(() => {
@@ -39,35 +44,49 @@ export default function ReelCard({ reel, onRequestPlay }) {
       });
   }, [onRequestPlay]);
 
-  const handleEndorse = useCallback(async () => {
-    if (endorseControllerRef.current) {
+  const handleSign = useCallback(async () => {
+    // Đang gửi hoặc đã ký: không gửi thêm request.
+    if (signControllerRef.current || isSigned) {
+      return;
+    }
+    // Chưa đăng nhập: nhắc đăng nhập, không gọi API.
+    if (!auth?.currentUser) {
+      setSignError('Sign in with Google (top of the page) to sign this appeal.');
       return;
     }
 
     const controller = new AbortController();
-    endorseControllerRef.current = controller;
-    setIsEndorsing(true);
-    setEndorseError('');
+    signControllerRef.current = controller;
+    const uid = auth.currentUser.uid;
+    setIsSigning(true);
+    setSignError('');
 
     try {
-      const updatedReel = await endorseReel(reel._id, { signal: controller.signal });
-      dispatch({ type: 'UPDATE_EVIDENCE_REEL', payload: updatedReel });
+      const { reel: updatedReel } = await signAppeal(reel._id, {
+        signal: controller.signal,
+      });
+      // 200 hay 409 đều lấy số đếm từ server → không bao giờ hiển thị số tự cộng ở client.
+      if (updatedReel) {
+        dispatch({ type: 'UPDATE_EVIDENCE_REEL', payload: updatedReel });
+      }
+      // 200 = vừa ký, 409 (alreadySigned) = đã ký từ trước, ví dụ sau F5: cả hai đều là "Signed".
+      setSignedUid(uid);
     } catch (requestError) {
       if (requestError.name !== 'AbortError') {
-        setEndorseError(requestError.message || 'Could not endorse this reel.');
+        setSignError(requestError.message || 'Could not sign this appeal.');
       }
     } finally {
-      if (endorseControllerRef.current === controller) {
-        endorseControllerRef.current = null;
-        setIsEndorsing(false);
+      if (signControllerRef.current === controller) {
+        signControllerRef.current = null;
+        setIsSigning(false);
       }
     }
-  }, [dispatch, reel._id]);
+  }, [dispatch, reel._id, isSigned]);
 
   useEffect(() => {
     return () => {
-      const controller = endorseControllerRef.current;
-      endorseControllerRef.current = null;
+      const controller = signControllerRef.current;
+      signControllerRef.current = null;
       controller?.abort();
     };
   }, []);
@@ -137,11 +156,18 @@ export default function ReelCard({ reel, onRequestPlay }) {
           {reel.playerTag} · {reel.stage}
         </p>
         {playbackError && <p role="status">{playbackError}</p>}
-        <p>Endorsements: {reel.endorsements ?? 0}</p>
-        <button type="button" disabled={isEndorsing} onClick={handleEndorse}>
-          {isEndorsing ? 'Endorsing…' : `Endorse ${reel.endorsements ?? 0}`}
+        <p>Appeal signatures: {reel.endorsements ?? 0}</p>
+        <button
+          type="button"
+          className="reel-card__sign"
+          aria-pressed={isSigned}
+          aria-busy={isSigning}
+          aria-label={`${isSigned ? 'Signed appeal for' : 'Sign appeal for'} ${reel.title}`}
+          onClick={handleSign}
+        >
+          {isSigning ? 'Signing…' : isSigned ? 'Signed ✓' : 'Sign appeal'}
         </button>
-        {endorseError && <p role="alert">{endorseError}</p>}
+        {signError && <p role="alert">{signError}</p>}
       </div>
       <div className="reel-card__ticker" aria-hidden="true">
         <div className="reel-card__ticker-track">

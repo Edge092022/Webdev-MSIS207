@@ -66,6 +66,13 @@
   background: #ffffff;
 }
 
+/* Trạng thái đã ký: khác màu + có chữ "Signed ✓" (không chỉ dựa vào màu). #14532d trên #dcfce7 = 8.30:1. */
+.reel-card__details .reel-card__sign[aria-pressed='true'] {
+  border-color: #14532d;
+  color: #14532d;
+  background: #dcfce7;
+}
+
 .reel-card__ticker {
   position: absolute;
   top: 10rem;

@@ -56,6 +56,41 @@ export async function endorseReel(id, { signal } = {}) {
   return reel;
 }
 
+// Ký appeal (HW1-08 → POST /signatures, rules 13.3). 409 là kết quả hợp lệ "đã ký", không phải lỗi:
+// trả { alreadySigned, reel } để UI luôn cập nhật số đếm từ server.
+export async function signAppeal(id, { signal } = {}) {
+  if (!id) {
+    throw new Error('A reel ID is required to sign an appeal.');
+  }
+
+  const user = auth?.currentUser;
+  if (!user) {
+    const error = new Error('Sign in with Google to sign this appeal.');
+    error.code = 'AUTH_REQUIRED';
+    throw error;
+  }
+
+  const token = await user.getIdToken();
+  const response = await fetch(`${apiBaseUrl}/api/v2/reels/${encodeURIComponent(id)}/signatures`, {
+    method: 'POST',
+    signal,
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const result = await response.json();
+
+  if (response.status === 409) {
+    return { alreadySigned: true, reel: result.reel ?? null };
+  }
+  if (!response.ok) {
+    throw new Error(result.error || `Sign appeal request failed (HTTP ${response.status}).`);
+  }
+  if (!Number.isFinite(result?.endorsements)) {
+    throw new Error('The signature API returned an invalid response.');
+  }
+
+  return { alreadySigned: false, reel: result };
+}
+
 export async function getRoomMessages(roomId, { signal } = {}) {
   if (!roomId) {
     throw new Error('A room ID is required to load messages.');
