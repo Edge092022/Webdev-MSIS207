@@ -1,6 +1,6 @@
 # project-rules.md — Lab 5: Real-Time & Agentic Web
 
-> Repo: `uits3t-lab5-realtime-agentic` · Môn Web (UIT S3T) · Lab 5
+> Repo: `Edge092022/Webdev-MSIS207` · thư mục `Labs/Lab5` · Môn Web (UIT S3T) · Lab 5
 > File này là "luật chơi" của repo. Mọi code (tự viết hay AI gợi ý) đều phải tuân theo. Code vi phạm thì không merge.
 
 ---
@@ -18,6 +18,8 @@
 | Real-time | Pusher Channels (`pusher` server, `pusher-js` client) | |
 | Auth | Firebase v10+ Modular SDK (client) + `firebase-admin` (server) | Không dùng Firebase v8 namespace |
 | Agentic | W3C WebMCP `navigator.modelContext` | Có feature-detect + fallback |
+| Validation | `zod` (client tool WebMCP) | Đã có từ S3-07 |
+| Rate limit | `express-rate-limit` | Thêm ở HW2, chỉ cho endpoint read-only agent dùng |
 | Deploy | Frontend: Vercel · Backend: Render | Có thể đổi, ghi lại lý do nếu đổi |
 
 > Nếu muốn chạy MongoDB local thay vì Atlas: `mongod --replSet rs0` rồi `rs.initiate()` trong mongosh. MongoDB standalone **không** chạy được `watch()`.
@@ -27,7 +29,7 @@
 ## 2. Cấu trúc thư mục
 
 ```
-uits3t-lab5-realtime-agentic/
+Labs/Lab5/
 ├── .env.example            # liệt kê key, KHÔNG có giá trị thật
 ├── .gitignore              # có .env, node_modules, dist
 ├── project-rules.md
@@ -40,14 +42,16 @@ uits3t-lab5-realtime-agentic/
 ├── src/
 │   ├── context/            # AppProvider.jsx, appReducer.js, hooks useAppState/useAppDispatch
 │   ├── hooks/              # useRealtimeRoom, useEvidenceMcp, useWebMcpChatTools
-│   ├── agent/              # webmcpRegistry.js
-│   ├── components/         # EvidenceGrid, ReelCard, RecoilTelemetryHud, ChatWorkspace...
-│   ├── lib/                # firebase.js, api.js
+│   ├── agent/              # webmcpRegistry.js, devModelContextMock.js (chỉ dev)
+│   ├── components/         # EvidenceGrid, ReelCard, RecoilTelemetryHud, AppealDraftPanel, ChatWorkspace...
+│   ├── lib/                # firebase.js, api.js, telemetry.js (hàm thuần), rooms.js
 │   └── styles/
 └── server/
+    ├── config/             # rooms.js (danh sách phòng hợp lệ)
+    ├── data/               # caseTimeline.js (mốc vụ việc + nguồn)
     ├── models/             # EvidenceReel, AppealSignature, Message
-    ├── routes/             # reels.js, messages.js
-    ├── middleware/         # verifyFirebaseToken.js, errorHandler.js
+    ├── routes/             # reels.js, messages.js, pusherAuth.js
+    ├── middleware/         # verifyFirebaseToken.js, errorHandler.js, rateLimit.js
     ├── changeStream.js
     └── index.js
 ```
@@ -89,7 +93,7 @@ uits3t-lab5-realtime-agentic/
 2. Cleanup bắt buộc đủ 3 bước: `channel.unbind_all()` → `pusher.unsubscribe(channelName)` → `pusher.disconnect()`.
 3. Handler chỉ `dispatch({ type: 'APPEND_MESSAGE', payload })`. Bỏ qua tin trùng theo `_id`.
 4. **Tên channel/event thống nhất** (slide ghi lệch nhau, repo này chốt như sau):
-   - Channel: `room-${roomId}`
+   - Channel: `room-${roomId}` (nếu làm HW3-04 thì đổi thành `private-room-${roomId}`, xem mục 13.5)
    - Event tin nhắn: `chat-message`
    - Event cập nhật reel: `evidence-updated`
 5. Change Stream: `Model.watch([{ $match: { operationType: 'insert' } }])` (hoặc `fullDocument: 'updateLookup'` khi cần update). Có `on('error')` để reconnect. Gửi `_id.toString()` cho client.
@@ -126,10 +130,12 @@ uits3t-lab5-realtime-agentic/
 ## 10. Luật Git
 
 1. **Commit chỉ đứng tên mình.** Cấm `Co-Authored-By`, `Generated with ...` hay bất kỳ ghi công AI nào trong commit, PR, file.
-2. **Mỗi task trong TASK_DECOMPOSITION.md = 1 commit** (tối thiểu ≥ 10, kế hoạch ~30). Cấm commit cả bài một lần.
+2. **Mỗi task trong TASK_DECOMPOSITION.md = 1 commit** (tối thiểu ≥ 10, kế hoạch 50). Cấm commit cả bài một lần.
 3. Commit theo Conventional Commits: `feat:`, `fix:`, `refactor:`, `style:`, `docs:`, `test:`, `chore:`, kèm scope. Ví dụ: `feat(reels): add IntersectionObserver autoplay`.
 4. Code phải chạy được ở mỗi commit (không commit code hỏng).
 5. Không commit `node_modules`, `dist`, `.env`.
+6. Commit trong repo chung `Webdev-MSIS207`; chỉ `git add` file trong `Labs/Lab5` thuộc task đang làm (cấm `git add .` ở thư mục gốc repo).
+7. Tự commit và tự push. AI chỉ gợi ý commit message, không tự chạy `git commit`/`git push`.
 
 ## 11. Quy trình làm việc với AI
 
@@ -151,3 +157,57 @@ uits3t-lab5-realtime-agentic/
 | 6 | `useEffect` set state slice/filter | Tính trong render (`useMemo`) |
 | 7 | `key={index}` | `key={item._id}` |
 | 8 | Hardcode API key | `import.meta.env.VITE_*` / `process.env` |
+| 9 | Ký appeal kiểu `countDocuments` rồi `set`, hoặc `findById` → `++` → `save()` | Insert `AppealSignature` (unique index) → `$inc`; E11000 → 409 |
+| 10 | Tool WebMCP tự POST dữ liệu cuối cùng | Chỉ stage bản nháp sau khi người dùng đồng ý; người dùng tự bấm gửi |
+| 11 | Mock `modelContext` lọt vào bản production | Chỉ nạp khi `import.meta.env.DEV` |
+| 12 | Bịa số liệu/kết luận về người thật rồi trình bày như sự thật | Mốc thời gian có nguồn; số telemetry gắn nhãn dữ liệu mẫu |
+| 13 | `cors()` mở cho mọi origin khi deploy | `cors({ origin: process.env.CLIENT_ORIGIN })` |
+
+## 13. Luật riêng cho Homework
+
+> Slide 19–21 và 30–32 có vài chỗ mâu thuẫn hoặc thiếu chi tiết. Repo chốt như dưới đây; khi nộp, ghi lý do trong README nếu khác slide.
+
+### 13.1 Dữ liệu vụ việc (HW1, HW2)
+
+1. Himass và TanVuu là người thật. Mốc thời gian (ngày ban, giải đấu, phản hồi của nhà phát hành) phải có **link nguồn** (báo, thông báo chính thức) lưu trong `server/data/caseTimeline.js`.
+2. Mốc nào không tìm được nguồn (ví dụ ngày 23/09/2026 trong slide) thì ghi `source: 'đề bài Lab 5 (slide 19)'`, không viết như sự thật đã kiểm chứng.
+3. Số telemetry (fps, recoil, syncOffsetMs) là **dữ liệu mẫu** cho bài lab. UI và output tool WebMCP phải có nhãn "sample data". Không viết câu kết luận ai gian lận hay không gian lận.
+
+### 13.2 Telemetry HUD (HW1)
+
+1. Ngưỡng và phép tính nằm trong `src/lib/telemetry.js` dưới dạng **hàm thuần**: `getFpsBadge(fps)` → `'NOMINAL'` (≥ 59.4) / `'MARGINAL'` (≥ 55) / `'DESYNC'` (< 55), `calcZoneDelta(verticalRecoilDeg, zone)`. HUD và tool `queryEvidenceTelemetry` dùng chung, không viết ngưỡng hai nơi.
+2. HUD tính trong render (`useMemo` nếu cần), không `useEffect`. Marquee dùng `@keyframes` + tắt khi `prefers-reduced-motion`.
+3. Schema `EvidenceReel`: `syncOffsetMs` là `Number`, required, **không** `min`. Quy ước dấu: dương = handcam chậm hơn game (đi sau), âm = handcam đi trước.
+4. `zone` là `String`, required, trim, **không** enum. `calcZoneDelta` gặp zone không có trong bảng thì trả `0`, không throw.
+
+### 13.3 Chữ ký appeal idempotent (HW1)
+
+1. Slide lệch nhau: slide 19 ghi `PATCH /api/v2/reels/:id/endorse`, slide 30 ghi `POST /api/v2/reels/:id/signatures`. **Chốt:** `POST /signatures` là đường chính; `PATCH /endorse` gọi chung một hàm service nên cũng idempotent.
+2. Thứ tự: kiểm tra reel tồn tại (404) → `AppealSignature.create({ reelId, voterHash })` → nếu thành công mới `$inc: { endorsements: 1 }` → E11000 (`err.code === 11000`) trả **409**, không tăng số.
+3. `voterHash = sha256(req.ip + req.user.uid)` đúng theo slide 30. Bật `app.set('trust proxy', 1)` để `req.ip` đúng khi chạy sau proxy Render. Hạn chế: cùng tài khoản đổi IP thì ký được lần nữa, ghi hạn chế này vào README.
+4. Route ký bắt buộc qua `verifyFirebaseToken`.
+
+### 13.4 WebMCP toolkit (HW2)
+
+1. 3 tool HW2 khai báo trong `src/agent/webmcpRegistry.js`, đăng ký qua một hook duy nhất, theo đúng mục 8. Tên tool giữ đúng slide: `queryEvidenceTelemetry`, `compareBanTimeline`, `draftCommunityAppeal`. Tool S3 (`searchEvidenceClips`, `sendSupportMessage`) giữ nguyên để không làm hỏng Sprint 3.
+2. Output tool là JSON có cấu trúc. Text không tin cậy (tiêu đề reel, nội dung chat) đặt trong field dữ liệu riêng, cắt độ dài, không ghép vào câu hướng dẫn cho agent.
+3. `draftCommunityAppeal`: validate Zod → `requestUserInteraction` (fallback `window.confirm`) → `dispatch({ type: 'STAGE_APPEAL_DRAFT' })`. Tool **không** gọi API ghi. Người dùng xem bản nháp ở `AppealDraftPanel` rồi tự bấm gửi hoặc hủy.
+4. Endpoint read-only cho agent (`/telemetry`, `/ban-timeline`) giới hạn 100 request/phút, quá thì 429. Con số này ghi đúng trong `llms.txt`.
+5. Mock `modelContext` để demo trên trình duyệt chưa hỗ trợ WebMCP chỉ nạp khi `import.meta.env.DEV`.
+
+### 13.5 Multi-room chat (HW3)
+
+1. Phòng hợp lệ khai báo một chỗ mỗi phía: `src/lib/rooms.js` và `server/config/rooms.js`.
+   - `community-appeal-hub` — Community Appeal Hub
+   - `hen-ho-nhung-khong-yeu` — Hen Ho Nhung Khong Yeu
+2. Server từ chối room không có trong danh sách (400). Change stream `$match` theo `fullDocument.roomId` thuộc danh sách.
+3. (HW3-04, theo slide 32 "intercepts WebSocket handshakes") Dùng Pusher private channel `private-room-${roomId}`, endpoint `POST /api/pusher/auth` qua `verifyFirebaseToken`, kiểm tra room hợp lệ trước khi ký auth.
+4. Đổi phòng chỉ đổi `activeRoom`; hook tự cleanup phòng cũ. Vẫn đúng **1** WebSocket sau 20+ tin và nhiều lần đổi phòng.
+
+### 13.6 Deploy (HW3)
+
+1. Server: `cors({ origin: process.env.CLIENT_ORIGIN })`, `trust proxy`, đọc `PORT` từ host.
+2. Biến mới thêm vào `.env.example` (chỉ tên key): `CLIENT_ORIGIN`.
+3. Frontend Vercel: `vercel.json` rewrite SPA, `VITE_API_URL` trỏ tới URL Render.
+4. Firebase → Authorized domains thêm domain Vercel. Atlas → Network Access cho phép IP của Render.
+5. Render free sẽ ngủ khi không có request; change stream chạy cùng process server nên phải "đánh thức" server trước khi demo.

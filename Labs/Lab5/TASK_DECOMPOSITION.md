@@ -11,13 +11,13 @@
 | S1 Sprint 1 | Split Context + derived pagination | 5 | Mục 1 (25đ) |
 | S2 Sprint 2 | Reels 60fps + atomic `$inc` | 6 | Mục 2 (25đ) |
 | S3 Sprint 3 | Real-time chat + Firebase + WebMCP | 8 | Mục 3 (20đ) + một phần Mục 4 |
-| HW1 | Telemetry HUD + idempotent signature | 4 | Mục 2 (bổ sung), 20% |
-| HW2 | WebMCP toolkit + llms.txt | 4 | Mục 4 (30đ), 20% |
-| HW3 | Multi-room + guard + deploy | 5 | Mục 3 + 4, 20% |
+| HW1 | Telemetry HUD + idempotent signature | 8 | Mục 2 (bổ sung), 20% |
+| HW2 | WebMCP toolkit + llms.txt | 7 | Mục 4 (30đ), 20% |
+| HW3 | Multi-room + guard + deploy | 9 | Mục 3 + 4, 20% |
 | D Defense | Audit, Lighthouse, luyện vấn đáp | 3 | AI audit 15% |
-| **Tổng** | | **39** | |
+| **Tổng** | | **50** | |
 
-Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D`. HW1 dựa trên S2, HW2 dựa trên S3 (WebMCP), HW3 dựa trên S3 (chat).
+Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D`. HW1 dựa trên S2, HW2 dựa trên HW1 (telemetry + dữ liệu vụ việc) và S3 (WebMCP), HW3 dựa trên S3 (chat). Luật riêng cho homework: `project-rules.md` mục 13.
 
 ---
 
@@ -68,35 +68,46 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| HW1-01 | Thêm telemetry vào schema (`syncOffsetMs`) + seed dữ liệu Himass/TanVuu, các vòng giải | `EvidenceReel.js`, `seed.js` | Mỗi reel có fps, verticalRecoilDeg, syncOffsetMs, playerTag, stage | API trả đủ field | 30' | `feat(server): add telemetry fields and case seed data` | Todo |
-| HW1-02 | `RecoilTelemetryHud`: badge NOMINAL (≥59.4) / MARGINAL (≥55) / DESYNC (<55), tính trong render | `src/components/RecoilTelemetryHud.jsx` | Badge đúng theo ngưỡng | Đổi fps trong seed để thử 3 trường hợp | 40' | `feat(reels): recoil telemetry hud overlay` | Todo |
-| HW1-03 | Filter theo player tag + stage (zero-effect), fetch có `AbortController` | `ReelsFeed.jsx` / `EvidenceGrid.jsx` | Không `useEffect` để lọc, nút filter `aria-pressed` | Đổi filter nhanh → không race | 40' | `feat(evidence): zero-effect player and stage filtering` | Todo |
-| HW1-04 | Model `AppealSignature` + unique index `{reelId, voterHash}`; `POST /api/v2/reels/:id/signatures`: insert → `$inc`, E11000 → 409, `voterHash = sha256(ip + uid)` | `server/models/AppealSignature.js`, `routes/reels.js` | Ký lần 2 → 409, số đếm không tăng | Gửi 2 request cùng user | 45' | `feat(api): idempotent appeal signature with 409 on duplicate` | Todo |
+| HW1-01 | Thêm `syncOffsetMs` (Number) và `zone` (server giải đấu) vào schema `EvidenceReel` | `server/models/EvidenceReel.js` | Field đúng kiểu, có `min`/`required` hợp lý | Tạo thử 1 doc | 15' | `feat(server): add sync offset and zone telemetry fields` | Doing |
+| HW1-02 | Tìm nguồn và soạn mốc vụ việc Himass/TanVuu (có link) + seed lại reel theo player tag/stage; số telemetry gắn nhãn sample (rules 13.1) | `server/data/caseTimeline.js`, `server/seed.js` | Mỗi mốc có `source`; mỗi reel đủ fps, recoil, syncOffsetMs, zone, playerTag, stage | `GET /api/v2/reels` trả đủ field | 45' | `feat(server): seed case timeline with sources and telemetry` | Todo |
+| HW1-03 | Hàm thuần `getFpsBadge`, `calcZoneDelta` | `src/lib/telemetry.js` | Không import React, không side effect | Thử 60 / 57 / 50 fps → NOMINAL / MARGINAL / DESYNC; biên 59.4 và 55 | 25' | `feat(telemetry): pure fps badge and zone delta helpers` | Todo |
+| HW1-04 | `RecoilTelemetryHud` overlay trên `ReelCard` (fps, verticalRecoilDeg, syncOffsetMs, badge, nhãn sample) + marquee `@keyframes`, tắt khi reduced-motion | `src/components/RecoilTelemetryHud.jsx`, `ReelCard.jsx`, `Reels.css` | Không `useEffect` trong HUD; chữ HUD tương phản ≥ 4.5:1 | Bật reduced-motion trong DevTools | 45' | `feat(reels): recoil telemetry hud overlay` | Todo |
+| HW1-05 | Filter theo player tag (Himass / TanVuu) + stage, tính trong render; nút filter `aria-pressed`; fetch danh sách có `AbortController` | `ReelsFeed.jsx`, `appReducer.js` | Grep `useEffect` để lọc = 0; `key={_id}` | Đổi filter nhanh, console sạch | 40' | `feat(reels): zero-effect player and stage filtering` | Todo |
+| HW1-06 | Model `AppealSignature` (`reelId` ObjectId ref, `voterHash`, timestamps) + unique index `{ reelId: 1, voterHash: 1 }` | `server/models/AppealSignature.js` | Index được tạo trên Atlas | Atlas → Indexes | 15' | `feat(server): appeal signature model with compound unique index` | Todo |
+| HW1-07 | Service ký idempotent + `POST /api/v2/reels/:id/signatures`; `PATCH /endorse` dùng chung service; `trust proxy` (rules 13.3) | `server/services/signReel.js`, `server/routes/reels.js`, `server/index.js` | Ký lần 1 → 200 + số tăng; lần 2 → 409, số không đổi; reel sai id → 404 | Gửi 20 request song song cùng token → số chỉ tăng 1 | 45' | `feat(api): idempotent appeal signature with 409 on duplicate` | Todo |
+| HW1-08 | Nút "Ký appeal" trên `ReelCard`: gửi Bearer token, 409 → trạng thái "Đã ký" (`aria-pressed="true"`), chưa đăng nhập → nhắc đăng nhập | `ReelCard.jsx`, `src/lib/api.js` | Không bao giờ hiện số đếm sai | Bấm 2 lần, F5 lại vẫn đúng | 35' | `feat(reels): sign appeal button with duplicate state` | Todo |
 
 ## HW2 — Agentic WebMCP Copilot (slide 20, 31)
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| HW2-01 | `webmcpRegistry.js` + tool `queryEvidenceTelemetry` (read-only) + `GET /api/v2/reels/:id/telemetry` | `src/agent/webmcpRegistry.js`, `routes/reels.js` | Trả fps, recoil, desync | Gọi thử `execute` | 40' | `feat(agent): queryEvidenceTelemetry tool and endpoint` | Todo |
-| HW2-02 | Tool `compareBanTimeline` (read-only), so mốc ban với timestamp handcam | `webmcpRegistry.js`, data ban log | Trả kết quả so sánh có cấu trúc | Gọi thử `execute` | 40' | `feat(agent): compareBanTimeline read-only tool` | Todo |
-| HW2-03 | Tool `draftCommunityAppeal` (`readOnlyHint: false`): validate Zod → `requestUserInteraction` → stage payload; sanitize input từ chat | `webmcpRegistry.js` | Input sai → lỗi rõ ràng; không xác nhận → không ghi | Test input xấu + từ chối | 45' | `feat(agent): consent-gated draftCommunityAppeal with zod` | Todo |
-| HW2-04 | `public/llms.txt` (endpoint, rate limit, chính sách) + `public/robots.txt` | `public/` | Truy cập `/llms.txt` được | Mở trên trình duyệt | 20' | `docs(agent): add llms.txt and robots.txt` | Todo |
+| HW2-01 | `GET /api/v2/reels/:id/telemetry` + `GET /api/v2/reels/:id/ban-timeline` + rate limit 100 req/phút | `server/routes/reels.js`, `server/middleware/rateLimit.js`, `package.json`, `package-lock.json` | Request thứ 101 trong 1 phút → 429 | Script/curl lặp 101 lần | 40' | `feat(api): telemetry and ban timeline endpoints with rate limit` | Todo |
+| HW2-02 | `webmcpRegistry.js` (mảng định nghĩa tool) + hook `useWebMcpRegistry` đăng ký bằng `signal`, cleanup abort + `unregisterTool` fallback; tool `queryEvidenceTelemetry` (read-only, dùng `telemetry.js`) | `src/agent/webmcpRegistry.js`, `src/hooks/useWebMcpRegistry.js`, `src/App.jsx` | Trình duyệt không có WebMCP → app chạy, console sạch | Unmount/mount lại → không đăng ký trùng | 45' | `feat(agent): webmcp registry and queryEvidenceTelemetry tool` | Todo |
+| HW2-03 | Tool `compareBanTimeline` (read-only): so mốc ban với timestamp handcam, trả JSON có `source` từng mốc | `webmcpRegistry.js` | Output có cấu trúc, có nhãn sample, không kết luận gian lận | Gọi thử `execute` | 35' | `feat(agent): compareBanTimeline read-only tool` | Todo |
+| HW2-04 | Action `STAGE_APPEAL_DRAFT` / `DISCARD_APPEAL_DRAFT` + `AppealDraftPanel` cho người dùng sửa/gửi/hủy bản nháp | `appReducer.js`, `src/components/AppealDraftPanel.jsx` | Reducer vẫn thuần; panel dùng được bằng bàn phím | Dispatch tay 1 bản nháp | 40' | `feat(agent): appeal draft staging panel` | Todo |
+| HW2-05 | Tool `draftCommunityAppeal` (`readOnlyHint: false`): Zod + JSON Schema `inputSchema` → sanitize → `requestUserInteraction`/`confirm` → dispatch stage; không gọi API | `webmcpRegistry.js` | Input sai → lỗi rõ; từ chối → throw, state không đổi | Test input xấu (text dài, chứa câu lệnh "ignore previous...") + từ chối | 45' | `feat(agent): consent-gated draftCommunityAppeal with zod` | Todo |
+| HW2-06 | Mock `modelContext` chỉ trong dev + panel nhỏ gọi thử 3 tool để demo/quay video | `src/agent/devModelContextMock.js`, `src/main.jsx` | `npm run build` → bundle không chứa mock | Grep `dist/` | 35' | `chore(agent): dev-only webmcp mock for demo` | Todo |
+| HW2-07 | Cập nhật `public/llms.txt` (endpoint mới, rate limit, chính sách consent, nhãn sample) + thêm `public/robots.txt` | `public/` | Truy cập `/llms.txt`, `/robots.txt` được | Mở trên trình duyệt | 20' | `docs(agent): update llms.txt and add robots.txt` | Todo |
 
 ## HW3 — Multi-Room Chat & Deploy (slide 21, 32)
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| HW3-01 | 2 phòng: Community Appeal Hub & Hen Ho Nhung Khong Yeu; `SET_ROOM` đổi phòng, hook tự cleanup phòng cũ | `ChatWorkspace.jsx`, `appReducer.js` | Đổi phòng không lẫn tin | WS vẫn **1** kết nối sau 20 tin + đổi phòng | 40' | `feat(chat): multi-room switching` | Todo |
-| HW3-02 | Change stream lọc theo phòng, chỉ broadcast đúng channel | `server/changeStream.js` | Tin phòng A không hiện ở phòng B | 2 tab, 2 phòng | 20' | `refactor(realtime): scope change stream broadcast per room` | Todo |
-| HW3-03 | Drawer `@container` chuyển ở 600px, nút toggle `aria-expanded` | `ChatWorkspace.css` | Dưới 600px drawer ẩn/hiện đúng | Responsive mode | 40' | `style(chat): container query drawer with aria-expanded` | Todo |
-| HW3-04 | A11y polish: target 44px, tương phản bubble ≥ 4.5:1 | CSS | Lighthouse Accessibility ≥ 95 | Lighthouse | 40' | `fix(a11y): touch targets and bubble contrast` | Todo |
-| HW3-05 | Deploy frontend (Vercel) + backend (Render), cấu hình env trên host, cập nhật README | `README.md` | Link chạy được, không lộ key | Mở link trên điện thoại | 60' | `chore(deploy): deploy client and server, update readme` | Todo |
+| HW3-01 | Danh sách phòng hợp lệ ở client + server; route messages trả 400 với room lạ | `src/lib/rooms.js`, `server/config/rooms.js`, `server/routes/messages.js` | Room lạ → 400 | curl room lạ | 25' | `feat(chat): shared room whitelist with server validation` | Todo |
+| HW3-02 | UI chọn 2 phòng (Community Appeal Hub, Hen Ho Nhung Khong Yeu), `SET_ROOM`, hook tự cleanup phòng cũ | `ChatWorkspace.jsx`, `appReducer.js` | Đổi phòng không lẫn tin | WS vẫn **1** kết nối sau 20 tin + đổi phòng nhiều lần | 40' | `feat(chat): multi-room switching` | Todo |
+| HW3-03 | Change stream `$match` theo `fullDocument.roomId` thuộc danh sách, chỉ broadcast đúng channel | `server/changeStream.js` | Tin phòng A không hiện ở phòng B | 2 tab, 2 phòng | 20' | `refactor(realtime): scope change stream broadcast per room` | Todo |
+| HW3-04 | Pusher private channel `private-room-${roomId}` + `POST /api/pusher/auth` qua `verifyFirebaseToken` (rules 13.5.3) | `server/routes/pusherAuth.js`, `server/changeStream.js`, `useRealtimeRoom.js` | Chưa đăng nhập → không subscribe được (401) | DevTools Network: auth 401/200 | 45' | `feat(realtime): firebase-guarded pusher private channels` | Todo |
+| HW3-05 | Drawer `@container` chuyển ở 600px, nút toggle `aria-expanded` | `ChatWorkspace.jsx`, `ChatWorkspace.css` | Dưới 600px drawer ẩn/hiện đúng | Responsive mode | 40' | `style(chat): container query drawer with aria-expanded` | Todo |
+| HW3-06 | A11y polish: target 44px, tương phản bubble ≥ 4.5:1, focus ring | CSS | Lighthouse Accessibility ≥ 95 | Lighthouse (lưu ảnh chụp cho báo cáo) | 40' | `fix(a11y): touch targets and bubble contrast` | Todo |
+| HW3-07 | Chuẩn bị deploy: `cors` theo `CLIENT_ORIGIN`, `trust proxy`, `vercel.json`, cập nhật `.env.example` | `server/index.js`, `vercel.json`, `.env.example`, `package.json` | Chạy local vẫn đúng; origin lạ bị chặn | curl với header `Origin` lạ | 30' | `chore(deploy): cors origin, proxy trust and vercel config` | Todo |
+| HW3-08 | Deploy backend lên Render, cấu hình env trên host, Atlas Network Access | (host) + `README.md` | `GET /api/health` trên URL Render trả 200 | curl | 40' | `docs(deploy): document render backend deployment` | Todo |
+| HW3-09 | Deploy frontend lên Vercel, Firebase Authorized domains, link deploy trong README | (host) + `README.md` | Đăng nhập, chat 2 phòng, ký appeal chạy trên link thật | Mở link trên điện thoại | 40' | `docs(deploy): add live vercel url and verification notes` | Todo |
 
 ## D — Defense & Nộp bài
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| D-01 | Hoàn thiện `AI_FAILURE_AUDIT.md` (mỗi lỗi: prompt, code sai, nguyên nhân, code đúng) | `AI_FAILURE_AUDIT.md` | ≥ 5 mục thật | Đọc lại | 40' | `docs: complete ai failure audit` | Todo |
+| D-01 | Bổ sung `AI_FAILURE_AUDIT.md` các lỗi AI gặp trong HW1–HW3 (mỗi lỗi: prompt, code sai, nguyên nhân, code đúng) | `AI_FAILURE_AUDIT.md` | Mỗi homework ≥ 1 mục thật | Đọc lại | 40' | `docs: complete ai failure audit` | Todo |
 | D-02 | Rà soát bảo mật: grep key trong lịch sử git, kiểm tra `.env.example` | — | Không có secret trong repo | `git log -p \| grep -i key` | 20' | `chore: security review before submission` | Todo |
 | D-03 | Luyện 4 challenge vấn đáp (slide 28): A split context, B zero-effect, C websocket leak, D consent guard; README có link prompt | `README.md` | Tự làm mỗi challenge < 3 phút | Bấm giờ | 60' | `docs: add defense notes and prompt link to readme` | Todo |
 
@@ -104,14 +115,19 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 
 ## Checklist kiểm chứng trước khi nộp
 
-- [ ] ≥ 10 commit (kế hoạch 39), không có ghi công AI
+- [ ] ≥ 10 commit (kế hoạch 50), không có ghi công AI
 - [ ] Profiler: ThemeToggle không render khi đổi trang
 - [ ] Không còn `useEffect` nào để tính pagination/filter
 - [ ] Stress test `$inc`: N request song song → tăng đúng N
-- [ ] Ký trùng → 409
+- [ ] Ký trùng → 409; 20 request song song cùng user → số chỉ tăng 1
+- [ ] HUD đúng 3 badge NOMINAL / MARGINAL / DESYNC
+- [ ] Mốc vụ việc có nguồn; số telemetry có nhãn sample
 - [ ] DevTools WS: đúng 1 kết nối sau 20 tin
 - [ ] Không token → 401
-- [ ] Tool WebMCP ghi dữ liệu luôn hỏi xác nhận
+- [ ] Tool WebMCP ghi dữ liệu luôn hỏi xác nhận và chỉ stage bản nháp
+- [ ] Endpoint agent: request thứ 101/phút → 429
+- [ ] Room lạ → 400; tin phòng A không lọt sang phòng B
+- [ ] Bundle production không chứa mock WebMCP
 - [ ] `/llms.txt`, `/robots.txt` truy cập được
 - [ ] Lighthouse Accessibility ≥ 95
 - [ ] Không có secret trong repo, `.env.example` đầy đủ
