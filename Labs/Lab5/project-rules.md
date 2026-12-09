@@ -172,6 +172,7 @@ Labs/Lab5/
 1. Himass và TanVuu là người thật. Mốc thời gian (ngày ban, giải đấu, phản hồi của nhà phát hành) phải có **link nguồn** (báo, thông báo chính thức) lưu trong `server/data/caseTimeline.js`.
 2. Mốc nào không tìm được nguồn (ví dụ ngày 23/09/2026 trong slide) thì ghi `source: 'đề bài Lab 5 (slide 19)'`, không viết như sự thật đã kiểm chứng.
 3. Số telemetry (fps, recoil, syncOffsetMs) là **dữ liệu mẫu** cho bài lab. UI và output tool WebMCP phải có nhãn "sample data". Không viết câu kết luận ai gian lận hay không gian lận.
+4. Reel có `isSample = true` thì UI và tool WebMCP phải hiện nhãn sample data.
 
 ### 13.2 Telemetry HUD (HW1)
 

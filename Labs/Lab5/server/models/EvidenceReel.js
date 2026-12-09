@@ -13,6 +13,8 @@ const evidenceReelSchema = new mongoose.Schema(
     syncOffsetMs: { type: Number, required: true },
     // Server giải đấu. Không dùng enum; zone lạ được calcZoneDelta xử lý (trả 0).
     zone: { type: String, required: true, trim: true },
+    // true = số telemetry là dữ liệu mẫu; UI và tool WebMCP phải hiện nhãn "sample data" (rules 13.1).
+    isSample: { type: Boolean, default: true },
     endorsements: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
