@@ -8,6 +8,11 @@ const evidenceReelSchema = new mongoose.Schema(
     verticalRecoilDeg: { type: Number, required: true },
     playerTag: { type: String, required: true, trim: true },
     stage: { type: String, required: true, trim: true },
+    // Độ lệch đồng bộ handcam ↔ game (ms). Dương = handcam chậm hơn game (đi sau),
+    // âm = handcam đi trước. Không đặt min để giữ dấu.
+    syncOffsetMs: { type: Number, required: true },
+    // Server giải đấu. Không dùng enum; zone lạ được calcZoneDelta xử lý (trả 0).
+    zone: { type: String, required: true, trim: true },
     endorsements: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true },
