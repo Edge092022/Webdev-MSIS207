@@ -11,6 +11,7 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 | 3 | S2-03 | Luật repo bắt guard Firebase trước khi guard tồn tại | Kế hoạch mâu thuẫn | `438ef17` |
 | 4 | S2-03 | Commit message mất `$inc` do shell expansion | Lệnh sai | `48380bb` (amend) |
 | 5 | S3-07 | API WebMCP lỗi thời (`navigator.modelContext`, `unregisterTool`) | Kiến thức lỗi thời | `734aec7` |
+| 6 | HW1-01, HW1-02 | Lệnh kiểm chứng "chờ DB" thiếu nạp `.env` | Lệnh sai | `docs(audit): log env-file omission in verification commands` |
 
 ---
 
@@ -79,6 +80,22 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
   ```
   Cập nhật mục 8 `project-rules.md` cho khớp.
 
+## 6. HW1-01, HW1-02: Lệnh kiểm chứng thiếu nạp `.env`
+
+- **Prompt:** Làm HW1-01/HW1-02; bước nào cần DB thì ghi "chờ DB" kèm lệnh để tự chạy lại sau.
+- **Lệnh sai:**
+  ```powershell
+  node --input-type=module -e "import { connectDatabase } from './server/db.js'; ..."
+  node server/seed.js --reset
+  ```
+- **Nguyên nhân:** Repo không dùng `dotenv`; biến môi trường được nạp bằng cờ `--env-file-if-exists=.env` trong script `package.json` (`dev:server`, `seed`). AI soạn lệnh `node` trần mà không đọc `package.json`, nên `MONGODB_URI` rỗng và lệnh sẽ lỗi kết nối. Phát hiện khi đọc `package.json` ở bước lập kế hoạch HW1-03, trước khi người dùng chạy lệnh.
+- **Cách sửa:**
+  ```powershell
+  node --env-file=.env --input-type=module -e "..."
+  npm run seed -- --reset
+  npm run seed
+  ```
+
 ---
 
 ## Bài học
@@ -88,3 +105,4 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 - Luật repo phải khớp với thứ tự phụ thuộc của task (lỗi 3).
 - Lệnh shell do AI soạn cần kiểm tra ký tự đặc biệt trước khi chạy (lỗi 4).
 - Với API web mới (WebMCP), đối chiếu spec hiện hành thay vì tin hoàn toàn vào slide hoặc AI (lỗi 5).
+- Trước khi soạn lệnh chạy tay, đọc `package.json` để biết cách repo nạp `.env` (lỗi 6).
