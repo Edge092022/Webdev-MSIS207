@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { connectDatabase } from './db.js';
+import AppealSignature from './models/AppealSignature.js';
 import EvidenceReel from './models/EvidenceReel.js';
 
 // SAMPLE DATA cho bài lab — KHÔNG phải số đo thật của người chơi (rules 13.1).
@@ -30,9 +31,12 @@ try {
   await connectDatabase();
 
   if (shouldReset) {
-    // TODO(HW1-06): từ khi có model AppealSignature, --reset phải xoá luôn AppealSignature
-    // để không còn chữ ký mồ côi trỏ tới reel đã bị xoá.
-    console.warn('WARNING: --reset sẽ xoá TOÀN BỘ EvidenceReel (kể cả số endorsements) rồi seed lại.');
+    console.warn(
+      'WARNING: --reset sẽ xoá TOÀN BỘ AppealSignature và EvidenceReel (kể cả số endorsements) rồi seed lại.',
+    );
+    // Xoá chữ ký trước để không còn chữ ký mồ côi trỏ tới reel đã bị xoá.
+    const { deletedCount: deletedSignatures } = await AppealSignature.deleteMany({});
+    console.warn(`Deleted ${deletedSignatures} appeal signatures.`);
     const { deletedCount } = await EvidenceReel.deleteMany({});
     console.warn(`Deleted ${deletedCount} reels.`);
   }
