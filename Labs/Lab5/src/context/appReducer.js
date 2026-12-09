@@ -3,6 +3,8 @@ export const initialState = {
   activeTab: 'evidence',
   evidenceList: [],
   filterTag: 'all',
+  // Bộ lọc riêng cho Reels (HW1-05); tách khỏi filterTag của EvidenceGrid.
+  reelFilter: { playerTag: 'all', stage: 'all' },
   currentPage: 1,
   pageSize: 6,
   activeRoom: 'community-appeal-hub',
@@ -31,6 +33,11 @@ export function appReducer(state = initialState, action) {
     }
     case 'SET_FILTER':
       return { ...state, filterTag: action.payload, currentPage: 1 };
+    case 'SET_REEL_FILTER':
+      // payload là một phần của bộ lọc, ví dụ { playerTag: 'Himass' } hoặc { stage: 'all' }.
+      return { ...state, reelFilter: { ...state.reelFilter, ...action.payload } };
+    case 'RESET_REEL_FILTER':
+      return { ...state, reelFilter: initialState.reelFilter };
     case 'SET_PAGE':
       return { ...state, currentPage: action.payload };
     case 'SET_PAGE_SIZE':
