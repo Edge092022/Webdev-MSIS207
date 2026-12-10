@@ -9,7 +9,12 @@ export const initialState = {
   pageSize: 6,
   activeRoom: 'community-appeal-hub',
   messages: [],
+  // Bản nháp appeal do tool WebMCP stage (HW2-04/05): null | { reelId, playerTag, text }.
+  // Chỉ nằm trong state; người dùng tự sửa rồi bấm gửi hoặc hủy ở AppealDraftPanel.
+  appealDraft: null,
 };
+
+export const APPEAL_DRAFT_MAX_LENGTH = 2000; // khớp giới hạn text của Message trên server
 
 export function appReducer(state = initialState, action) {
   switch (action.type) {
@@ -75,6 +80,30 @@ export function appReducer(state = initialState, action) {
       );
       return { ...state, messages };
     }
+    case 'STAGE_APPEAL_DRAFT': {
+      const { reelId = null, playerTag = null, text = '' } = action.payload ?? {};
+      return {
+        ...state,
+        appealDraft: {
+          reelId,
+          playerTag,
+          text: String(text).slice(0, APPEAL_DRAFT_MAX_LENGTH),
+        },
+      };
+    }
+    case 'UPDATE_APPEAL_DRAFT':
+      if (!state.appealDraft) {
+        return state;
+      }
+      return {
+        ...state,
+        appealDraft: {
+          ...state.appealDraft,
+          text: String(action.payload ?? '').slice(0, APPEAL_DRAFT_MAX_LENGTH),
+        },
+      };
+    case 'DISCARD_APPEAL_DRAFT':
+      return state.appealDraft ? { ...state, appealDraft: null } : state;
     default:
       return state;
   }

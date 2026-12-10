@@ -1,4 +1,5 @@
 import ThemeToggle from './components/ThemeToggle.jsx';
+import AppealDraftPanel from './components/AppealDraftPanel.jsx';
 import AuthButton from './components/AuthButton.jsx';
 import ChatWorkspace from './components/ChatWorkspace.jsx';
 import EvidenceGrid from './components/EvidenceGrid.jsx';
@@ -53,6 +54,7 @@ export default function App() {
       ) : (
         <EvidenceGrid />
       )}
+      <AppealDraftPanel />
     </main>
   );
 }
