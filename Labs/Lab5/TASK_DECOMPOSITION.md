@@ -87,7 +87,7 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 | HW2-04 | Action `STAGE_APPEAL_DRAFT` / `DISCARD_APPEAL_DRAFT` + `AppealDraftPanel` cho người dùng sửa/gửi/hủy bản nháp | `appReducer.js`, `appReducer.test.js`, `src/components/AppealDraftPanel.jsx`, `src/styles/AppealDraftPanel.css`, `src/App.jsx` | Reducer vẫn thuần; panel dùng được bằng bàn phím | Dispatch tay 1 bản nháp | 40' | `feat(agent): appeal draft staging panel` | Done |
 | HW2-05 | Tool `draftCommunityAppeal` (`readOnlyHint: false`): Zod + JSON Schema `inputSchema` → sanitize → `requestUserInteraction`/`confirm` → dispatch stage; không gọi API | `webmcpRegistry.js` | Input sai → lỗi rõ; từ chối → throw, state không đổi | Test input xấu (text dài, chứa câu lệnh "ignore previous...") + từ chối | 45' | `feat(agent): consent-gated draftCommunityAppeal with zod` | Done |
 | HW2-06 | Mock `modelContext` chỉ trong dev + panel nhỏ gọi thử 3 tool để demo/quay video | `src/agent/devModelContextMock.js`, `src/main.jsx` | `npm run build` → bundle không chứa mock | Grep `dist/` | 35' | `chore(agent): dev-only webmcp mock for demo` | Done |
-| HW2-07 | Cập nhật `public/llms.txt` (endpoint mới, rate limit, chính sách consent, nhãn sample) + thêm `public/robots.txt` | `public/` | Truy cập `/llms.txt`, `/robots.txt` được | Mở trên trình duyệt | 20' | `docs(agent): update llms.txt and add robots.txt` | Todo |
+| HW2-07 | Cập nhật `public/llms.txt` (endpoint mới, rate limit, chính sách consent, nhãn sample) + thêm `public/robots.txt` | `public/` | Truy cập `/llms.txt`, `/robots.txt` được | Mở trên trình duyệt | 20' | `docs(agent): update llms.txt and add robots.txt` | Done |
 
 ## HW3 — Multi-Room Chat & Deploy (slide 21, 32)
 

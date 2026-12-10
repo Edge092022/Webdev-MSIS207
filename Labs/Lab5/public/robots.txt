@@ -1,0 +1,7 @@
+# UIT-S3T Lab 5 — student lab project.
+# Pages and /llms.txt may be crawled. The API is for the app and agents acting for a user (see /llms.txt), not for crawling.
+
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /api/
