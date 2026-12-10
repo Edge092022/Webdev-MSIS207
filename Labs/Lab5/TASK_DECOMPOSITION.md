@@ -103,6 +103,17 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 | HW3-08 | Deploy backend lên Render, cấu hình env trên host, Atlas Network Access | (host) + `README.md` | `GET /api/health` trên URL Render trả 200 | curl | 40' | `docs(deploy): document render backend deployment` | Todo |
 | HW3-09 | Deploy frontend lên Vercel, Firebase Authorized domains, link deploy trong README | (host) + `README.md` | Đăng nhập, chat 2 phòng, ký appeal chạy trên link thật | Mở link trên điện thoại | 40' | `docs(deploy): add live vercel url and verification notes` | Todo |
 
+## UI — Dark fantasy theme
+
+> Chỉ lấy phong cách từ ảnh tham khảo (nền xanh đen, viền vàng ngà, nhấn tím). Không chép icon/họa tiết; họa tiết tự vẽ bằng CSS/SVG đơn giản. Không đổi logic JS. Bắt buộc: chữ ≥ 4.5:1, target ≥ 44px, tắt hoạt ảnh khi `prefers-reduced-motion`, Lighthouse Accessibility ≥ 95, kiểm ở 375/768/1280px.
+
+| ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
+|---|---|---|---|---|---|---|---|
+| UI-01 | Design tokens 2 theme (dark: xanh đen + vàng ngà + tím; light: giấy da) + font Cinzel cho tiêu đề | `src/styles/App.css`, `src/main.jsx`, `package.json`, `package-lock.json`, `project-rules.md` | Mọi cặp chữ/nền ≥ 4.5:1, viền/focus ≥ 3:1 | Script tính tương phản + build | 30' | `style(theme): dark fantasy design tokens and font` | Done |
+| UI-02 | Nút, tab, bộ lọc: khung góc nhọn, 3 trạng thái (thường / hover / active tím), focus ring rõ; nút Play/Pause không đè header | `App.css`, `Reels.css`, `AppealDraftPanel.css` | Target ≥ 44px, focus thấy rõ, không chồng lớp ở 375/768/1280px | Responsive mode + Tab bàn phím | 45' | `style(theme): ornate buttons and tabs` | Todo |
+| UI-03 | Khung trang trí cho EvidenceCard, ReelCard (details), HUD | `App.css`, `Reels.css` | Chữ trong card ≥ 4.5:1, HUD vẫn đọc được trên video | Responsive mode | 40' | `style(theme): ornate card frames` | Todo |
+| UI-04 | Chat: nút phòng kiểu thanh "Category Name", bubble tin nhắn | `ChatWorkspace.css` | Phòng đang chọn phân biệt không chỉ bằng màu; bubble ≥ 4.5:1 | 2 phòng, 375/768/1280px | 35' | `style(theme): chat rooms and bubbles` | Todo |
+
 ## D — Defense & Nộp bài
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |

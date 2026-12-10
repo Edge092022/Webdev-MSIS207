@@ -1,22 +1,84 @@
+/* UI-01 — Design tokens "dark fantasy". Chỉ lấy phong cách ảnh tham khảo; không chép icon/họa tiết.
+   Tương phản đo bằng công thức WCAG (xem VANDAP_NOTES): chữ ≥ 4.5:1, viền/focus ≥ 3:1. */
+
+/* Light = biến thể giấy da (parchment), cùng ngôn ngữ thiết kế. */
 :root {
   color-scheme: light;
-  font-family: system-ui, sans-serif;
-  color: #172033;
-  background: #f3f5f9;
-  --surface: #ffffff;
-  --border: #cbd2df;
-  --accent: #1d4ed8;
+  --font-body: system-ui, sans-serif;
+  --font-display: 'Cinzel', 'Times New Roman', serif;
+
+  --bg: #efe9dd;
+  --bg-glow: rgb(90 63 192 / 8%);
+  --surface: #faf6ee; /* chữ 15.53:1 */
+  --surface-raised: #f3ecdf; /* chữ 14.25:1 */
+  --text: #1e1c2a; /* 13.84:1 trên --bg */
+  --text-muted: #4f4a5c; /* ≥ 7.04:1 trên mọi nền */
+  --heading: #6b4f22; /* 6.28:1 trên --bg */
+  --border: #8a6d3b; /* 4.01:1 trên --bg (≥ 3:1 cho thành phần UI) */
+
+  /* Viền vàng ngà dạng gradient cho khung trang trí. */
+  --gold-1: #b8995e;
+  --gold-2: #8a6d3b;
+  --gold-3: #6e5530;
+  --frame-gradient: linear-gradient(135deg, var(--gold-1), var(--gold-2) 45%, var(--gold-3));
+
+  --accent: #5a3fc0; /* chữ trắng 7.22:1 */
+  --accent-hover: #4a30a8; /* chữ trắng 9.21:1 */
   --accent-text: #ffffff;
+  --accent-gradient: linear-gradient(180deg, #6b4fd6, var(--accent));
+  --focus: #5a3fc0; /* 5.98:1 trên --bg */
+  --danger: #a3261b; /* 6.09:1 trên --bg */
+
+  --radius-sm: 0.25rem;
+  --chamfer: 10px; /* cạnh vát góc nhọn của khung */
+  --shadow-glow: 0 0 0 1px rgb(138 109 59 / 25%), 0 6px 18px rgb(30 28 42 / 12%);
+
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--bg);
 }
 
+/* Dark = bản chính giống ảnh: nền xanh đen, viền vàng ngà, nhấn tím. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  color: #f4f6fb;
-  background: #111827;
-  --surface: #1f2937;
-  --border: #4b5563;
-  --accent: #93c5fd;
-  --accent-text: #111827;
+  --bg: #1c1d29;
+  --bg-glow: rgb(106 75 224 / 14%);
+  --surface: #262739; /* chữ 11.82:1 */
+  --surface-raised: #2f3046; /* chữ 10.37:1 */
+  --text: #efe6d2; /* 13.46:1 trên --bg */
+  --text-muted: #bdb5a6; /* ≥ 6.33:1 trên mọi nền */
+  --heading: #e6d3a8; /* 11.33:1 */
+  --border: #c9b48a; /* 8.26:1 */
+
+  --gold-1: #f2e6c9;
+  --gold-2: #c9b48a;
+  --gold-3: #8c7556;
+
+  --accent: #6a4be0; /* chữ trắng 5.68:1 */
+  --accent-hover: #5b3dcc; /* chữ trắng 7.04:1 */
+  --accent-text: #ffffff;
+  --accent-gradient: linear-gradient(180deg, #7b5cf0, var(--accent));
+  --focus: #f2e6c9; /* 13.47:1 trên --bg, 4.58:1 trên nút tím */
+  --danger: #ffa3a3; /* 8.77:1 */
+  --shadow-glow: 0 0 0 1px rgb(242 230 201 / 12%), 0 8px 24px rgb(0 0 0 / 35%);
+
+  color: var(--text);
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--heading);
+}
+
+/* Lớp phủ reel luôn tối ở cả 2 theme → không dùng --heading (nâu ở theme sáng sẽ chìm trên nền đen).
+   #f2e6c9 trên nền phủ (xấu nhất ≈ #333333) vẫn ≥ 4.5:1. */
+.reel-card__details h2 {
+  color: #f2e6c9;
 }
 
 * {
@@ -34,7 +96,9 @@ body,
 body {
   min-height: 100dvh;
   color: inherit;
-  background: inherit;
+  /* Quầng tím mờ phía trên, không phải ảnh → không ảnh hưởng tương phản (chữ nằm trên --surface/--bg). */
+  background: radial-gradient(ellipse at 50% -10%, var(--bg-glow), transparent 60%) var(--bg);
+  background-attachment: fixed;
 }
 
 #root {
@@ -54,9 +118,9 @@ button {
 }
 
 /* Focus ring cho mọi phần tử tương tác (HW3-06), không chỉ button.
-   --accent trên nền trang: 6.14:1 (light), 9.84:1 (dark) ≥ 3:1 (WCAG 1.4.11). */
+   --focus trên nền trang: 5.98:1 (light), 13.47:1 (dark) ≥ 3:1 (WCAG 1.4.11). */
 :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -116,12 +180,7 @@ button:disabled {
 
 .auth-control__message {
   flex-basis: 100%;
-  color: #b42318;
-}
-
-/* #b42318 trên nền dark #111827 chỉ 2.70:1 → #fca5a5 = 9.35:1. */
-:root[data-theme='dark'] .auth-control__message {
-  color: #fca5a5;
+  color: var(--danger); /* 6.09:1 light, 8.77:1 dark */
 }
 
 .app-navigation [aria-current='page'] {

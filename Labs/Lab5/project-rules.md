@@ -13,6 +13,7 @@
 | State | `useReducer` + Split Context | Không dùng Redux/Zustand |
 | Styling | CSS Modules + CSS thuần (`@container`, `@keyframes`, `scroll-snap`) | Không dùng styled-components, MUI v4 |
 | Icon | `lucide-react` | Không dùng phosphor-react |
+| Font | `@fontsource/cinzel` (400, 700) | Thêm ở UI-01, chỉ cho tiêu đề/nút; chữ thân giữ `system-ui` |
 | Backend | Express 5 (ESM) | Async handler, không cần wrap try/catch |
 | Database | MongoDB Atlas (replica set) + Mongoose 8 | Change Streams **bắt buộc** cần replica set |
 | Real-time | Pusher Channels (`pusher` server, `pusher-js` client) | |
