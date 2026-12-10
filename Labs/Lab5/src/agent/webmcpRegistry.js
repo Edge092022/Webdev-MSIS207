@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { getEvidenceReels } from '../lib/api.js';
+import { getBanTimeline, getEvidenceReels } from '../lib/api.js';
+import { compareMilestone } from '../lib/timeline.js';
 import {
   FPS_MARGINAL_MIN,
   FPS_NOMINAL_MIN,
@@ -13,6 +14,7 @@ import {
 const SAMPLE_LABEL = 'sample data';
 const MAX_TITLE_LENGTH = 120;
 const MAX_RESULTS = 20;
+const MAX_EVENT_LENGTH = 400;
 
 // Text không tin cậy: field riêng, cắt độ dài, không ghép vào câu hướng dẫn (rules 13.4.2).
 const clip = (text, max) => (typeof text === 'string' ? text.slice(0, max) : '');
@@ -79,8 +81,63 @@ const queryEvidenceTelemetry = {
     },
 };
 
+// ---------- compareBanTimeline (read-only) ----------
+
+const timelineInput = z
+  .object({
+    reelId: z.string().trim().regex(/^[a-f0-9]{24}$/i, 'reelId must be a 24-character hex id'),
+  })
+  .strict();
+
+const compareBanTimeline = {
+  name: 'compareBanTimeline',
+  title: 'Compare ban timeline',
+  description:
+    'Compare the case timeline milestones (each with its source link) against the handcam timestamp of one evidence reel. ' +
+    'Only reports date order in days. Timestamps are sample data for a class lab and do not indicate cheating.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      reelId: { type: 'string', pattern: '^[a-fA-F0-9]{24}$', description: 'Evidence reel _id.' },
+    },
+    required: ['reelId'],
+    additionalProperties: false,
+  },
+  readOnlyHint: true,
+  annotations: { readOnlyHint: true },
+  createExecute: () =>
+    async function execute(params = {}, client) {
+      const { reelId } = timelineInput.parse(params ?? {});
+      // Gọi endpoint agent (rate limit 100 req/phút) để lấy mốc kèm nguồn từ server.
+      const data = await getBanTimeline(reelId, { signal: client?.signal });
+      const isSample = data.isSample !== false;
+
+      return {
+        dataLabel: SAMPLE_LABEL,
+        notice:
+          'Date comparison only. handcamTimestamp is the sample record creation time, not a verified recording time. ' +
+          'Not evidence of cheating or innocence.',
+        reelId: data.reelId,
+        isSample,
+        reelDataLabel: isSample ? SAMPLE_LABEL : 'recorded data',
+        playerTag: data.playerTag,
+        stage: data.stage,
+        handcamTimestamp: data.handcamTimestamp ?? null,
+        milestones: data.timeline.map((milestone) => ({
+          id: milestone.id,
+          date: milestone.date ?? null,
+          ...compareMilestone(milestone.date, data.handcamTimestamp),
+          source: milestone.source,
+          sourceTitle: milestone.sourceTitle,
+          event: clip(milestone.event, MAX_EVENT_LENGTH),
+        })),
+        untrusted: { title: clip(data.untrusted?.title, MAX_TITLE_LENGTH) },
+      };
+    },
+};
+
 // Định nghĩa tool. `createExecute(deps)` nhận phụ thuộc từ React (ví dụ dispatch) khi hook đăng ký.
-export const webMcpToolDefinitions = [queryEvidenceTelemetry];
+export const webMcpToolDefinitions = [queryEvidenceTelemetry, compareBanTimeline];
 
 export function buildWebMcpTools(deps = {}) {
   return webMcpToolDefinitions.map(({ createExecute, ...definition }) => ({

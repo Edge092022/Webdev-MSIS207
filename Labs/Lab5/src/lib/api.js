@@ -16,6 +16,23 @@ export async function getEvidenceReels({ signal } = {}) {
   return reels;
 }
 
+// Endpoint read-only cho agent (HW2-01, rate limit 100 req/phút).
+export async function getBanTimeline(id, { signal } = {}) {
+  const response = await fetch(`${apiBaseUrl}/api/v2/reels/${encodeURIComponent(id)}/ban-timeline`, {
+    signal,
+  });
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result?.error || `Could not load the ban timeline (HTTP ${response.status}).`);
+  }
+  if (!Array.isArray(result?.timeline)) {
+    throw new Error('The ban timeline API returned an invalid response.');
+  }
+
+  return result;
+}
+
 async function authenticatedRequest(path, options, fallbackMessage) {
   const user = auth?.currentUser;
   if (!user) {
