@@ -3,6 +3,7 @@ import { onAuthStateChanged } from 'firebase/auth';
 import { useAppDispatch, useAppState } from '../context/AppProvider.jsx';
 import { auth } from '../lib/firebase.js';
 import { getRoomMessages, sendRoomMessage } from '../lib/api.js';
+import { ROOMS } from '../lib/rooms.js';
 import { useRealtimeRoom } from '../hooks/useRealtimeRoom.js';
 import '../styles/ChatWorkspace.css';
 
@@ -23,7 +24,9 @@ export default function ChatWorkspace() {
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState('');
 
+  // Đổi phòng chỉ đổi activeRoom; hook tự cleanup phòng cũ (rules 13.5.4).
   useRealtimeRoom(activeRoom);
+  const activeRoomName = ROOMS.find((room) => room.id === activeRoom)?.name ?? activeRoom;
 
   useEffect(() => {
     if (!auth) {
@@ -98,6 +101,19 @@ export default function ChatWorkspace() {
   return (
     <section className="chat-workspace" aria-label="Community chat">
       <h2>Community chat</h2>
+      <nav className="chat-workspace__rooms" aria-label="Chat rooms">
+        {ROOMS.map((room) => (
+          <button
+            key={room.id}
+            type="button"
+            aria-pressed={room.id === activeRoom}
+            onClick={() => dispatch({ type: 'SET_ROOM', payload: room.id })}
+          >
+            {room.name}
+          </button>
+        ))}
+      </nav>
+      <h3 className="chat-workspace__room-title">{activeRoomName}</h3>
       {!isAuthReady && <p role="status">Checking sign-in status…</p>}
       {isAuthReady && !user && <p>Sign in with Google to read and send messages.</p>}
       {error && <p className="chat-workspace__error" role="alert">{error}</p>}

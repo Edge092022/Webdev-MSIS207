@@ -19,6 +19,24 @@ test('stage, update and discard appeal draft without mutating state', () => {
   assert.equal(discarded.appealDraft, null);
 });
 
+test('SET_ROOM switches valid rooms only and clears messages', () => {
+  const withMsg = { ...initialState, messages: [{ _id: '1', roomId: 'community-appeal-hub' }] };
+  const switched = appReducer(withMsg, { type: 'SET_ROOM', payload: 'hen-ho-nhung-khong-yeu' });
+  assert.equal(switched.activeRoom, 'hen-ho-nhung-khong-yeu');
+  assert.deepEqual(switched.messages, []);
+  assert.equal(appReducer(withMsg, { type: 'SET_ROOM', payload: 'room-x' }), withMsg);
+  assert.equal(appReducer(withMsg, { type: 'SET_ROOM', payload: 'community-appeal-hub' }), withMsg);
+});
+
+test('messages from another room are ignored', () => {
+  const state = { ...initialState, activeRoom: 'hen-ho-nhung-khong-yeu' };
+  const late = { _id: 'a', roomId: 'community-appeal-hub', createdAt: '2026-12-10T00:00:00Z' };
+  const mine = { _id: 'b', roomId: 'hen-ho-nhung-khong-yeu', createdAt: '2026-12-10T00:00:01Z' };
+  assert.equal(appReducer(state, { type: 'APPEND_MESSAGE', payload: late }), state);
+  assert.deepEqual(appReducer(state, { type: 'APPEND_MESSAGE', payload: mine }).messages, [mine]);
+  assert.deepEqual(appReducer(state, { type: 'MERGE_MESSAGES', payload: [late, mine] }).messages, [mine]);
+});
+
 test('draft text is capped and no-op actions return the same state', () => {
   const staged = appReducer(initialState, {
     type: 'STAGE_APPEAL_DRAFT',

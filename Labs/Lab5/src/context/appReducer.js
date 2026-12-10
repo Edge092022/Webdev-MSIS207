@@ -1,4 +1,4 @@
-import { DEFAULT_ROOM_ID } from '../lib/rooms.js';
+import { DEFAULT_ROOM_ID, isValidRoomId } from '../lib/rooms.js';
 
 export const initialState = {
   theme: 'light',
@@ -50,9 +50,17 @@ export function appReducer(state = initialState, action) {
     case 'SET_PAGE_SIZE':
       return { ...state, pageSize: action.payload, currentPage: 1 };
     case 'SET_ROOM':
+      // Room lạ hoặc đang ở đúng phòng → giữ nguyên state (không xoá tin vô cớ).
+      if (!isValidRoomId(action.payload) || action.payload === state.activeRoom) {
+        return state;
+      }
       return { ...state, activeRoom: action.payload, messages: [] };
     case 'APPEND_MESSAGE': {
       const message = action.payload;
+      // Tin của phòng khác (ví dụ response gửi về sau khi đã đổi phòng) không được lẫn vào phòng hiện tại.
+      if (message?.roomId != null && message.roomId !== state.activeRoom) {
+        return state;
+      }
       const isDuplicate =
         message._id != null && state.messages.some((item) => item._id === message._id);
 
@@ -70,6 +78,9 @@ export function appReducer(state = initialState, action) {
         }
       }
       for (const message of action.payload) {
+        if (message.roomId != null && message.roomId !== state.activeRoom) {
+          continue;
+        }
         if (message._id != null && !messagesById.has(message._id)) {
           messagesById.set(message._id, message);
         }

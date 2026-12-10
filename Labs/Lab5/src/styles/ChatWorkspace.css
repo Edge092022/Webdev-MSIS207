@@ -8,6 +8,35 @@
   margin: 0;
 }
 
+.chat-workspace__rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chat-workspace__rooms button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat-workspace__rooms button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+.chat-workspace__room-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
 .chat-workspace__messages {
   display: grid;
   max-height: min(60dvh, 40rem);
