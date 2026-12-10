@@ -136,8 +136,86 @@ const compareBanTimeline = {
     },
 };
 
+// ---------- draftCommunityAppeal (mutating, consent-gated, chỉ stage nháp) ----------
+
+const APPEAL_MAX_LENGTH = 2000;
+// Bỏ ký tự điều khiển (trừ \n, \t) và ký tự định hướng bidi có thể giấu nội dung khi hiển thị.
+// eslint-disable-next-line no-control-regex
+const UNSAFE_CHARS = /[\u0000-\u0008\u000B-\u001F\u007F​-‏‪-‮⁦-⁩]/g;
+
+export function sanitizeAppealText(text) {
+  return text.replace(/\r\n?/g, '\n').replace(UNSAFE_CHARS, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+const appealInput = z
+  .object({
+    text: z.string().max(APPEAL_MAX_LENGTH, `text must be ${APPEAL_MAX_LENGTH} characters or fewer`),
+    reelId: z.string().trim().regex(/^[a-f0-9]{24}$/i, 'reelId must be a 24-character hex id').optional(),
+    playerTag: z.string().trim().min(1).max(50).optional(),
+  })
+  .strict();
+
+// Xin xác nhận (rules 8.5): spec hiện hành `requestUserInteraction(callback)` trả về kết quả callback.
+// Chỉ coi là đồng ý khi kết quả đúng bằng `true`; mọi trường hợp khác (false, undefined, lỗi) là từ chối.
+async function askUserConsent(client, message) {
+  const ask = () => typeof window !== 'undefined' && typeof window.confirm === 'function' && window.confirm(message);
+  const approved =
+    typeof client?.requestUserInteraction === 'function'
+      ? await client.requestUserInteraction(async () => ask())
+      : ask();
+  return approved === true;
+}
+
+const draftCommunityAppeal = {
+  name: 'draftCommunityAppeal',
+  title: 'Draft community appeal',
+  description:
+    'Stage a community appeal draft for the user to review. Asks the user first. ' +
+    'Never sends anything: the user edits, sends or discards the draft in the page.',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      text: { type: 'string', minLength: 1, maxLength: APPEAL_MAX_LENGTH, description: 'Draft appeal text.' },
+      reelId: { type: 'string', pattern: '^[a-fA-F0-9]{24}$', description: 'Optional related evidence reel _id.' },
+      playerTag: { type: 'string', minLength: 1, maxLength: 50, description: 'Optional player tag.' },
+    },
+    required: ['text'],
+    additionalProperties: false,
+  },
+  readOnlyHint: false,
+  annotations: { readOnlyHint: false },
+  createExecute: ({ dispatch }) =>
+    async function execute(params = {}, client) {
+      const input = appealInput.parse(params ?? {});
+      const text = sanitizeAppealText(input.text);
+      if (!text) {
+        throw new Error('Appeal text is empty after removing unsupported characters.');
+      }
+
+      const approved = await askUserConsent(
+        client,
+        `An AI agent wants to place an appeal draft in this page.\nNothing will be sent until you press "Send appeal".\n\n${text}`,
+      );
+      if (!approved) {
+        throw new Error('The user declined to stage the appeal draft.');
+      }
+
+      // Chỉ stage nháp trong state; KHÔNG gọi API ghi (rules 12 #10, 13.4.3).
+      dispatch({
+        type: 'STAGE_APPEAL_DRAFT',
+        payload: { reelId: input.reelId ?? null, playerTag: input.playerTag ?? null, text },
+      });
+      return {
+        staged: true,
+        sent: false,
+        length: text.length,
+        notice: 'Draft staged for user review. The user decides whether to send or discard it.',
+      };
+    },
+};
+
 // Định nghĩa tool. `createExecute(deps)` nhận phụ thuộc từ React (ví dụ dispatch) khi hook đăng ký.
-export const webMcpToolDefinitions = [queryEvidenceTelemetry, compareBanTimeline];
+export const webMcpToolDefinitions = [queryEvidenceTelemetry, compareBanTimeline, draftCommunityAppeal];
 
 export function buildWebMcpTools(deps = {}) {
   return webMcpToolDefinitions.map(({ createExecute, ...definition }) => ({
