@@ -20,6 +20,7 @@
 | Agentic | W3C WebMCP `navigator.modelContext` | Có feature-detect + fallback |
 | Validation | `zod` (client tool WebMCP) | Đã có từ S3-07 |
 | Rate limit | `express-rate-limit` | Thêm ở HW2, chỉ cho endpoint read-only agent dùng |
+| CORS | `cors` | Thêm ở HW3-07, chỉ cho origin trong `CLIENT_ORIGIN` (mục 13.6) |
 | Deploy | Frontend: Vercel · Backend: Render | Có thể đổi, ghi lại lý do nếu đổi |
 
 > Nếu muốn chạy MongoDB local thay vì Atlas: `mongod --replSet rs0` rồi `rs.initiate()` trong mongosh. MongoDB standalone **không** chạy được `watch()`.
