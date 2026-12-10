@@ -157,7 +157,7 @@ const appealInput = z
 
 // Xin xác nhận (rules 8.5): spec hiện hành `requestUserInteraction(callback)` trả về kết quả callback.
 // Chỉ coi là đồng ý khi kết quả đúng bằng `true`; mọi trường hợp khác (false, undefined, lỗi) là từ chối.
-async function askUserConsent(client, message) {
+export async function askUserConsent(client, message) {
   const ask = () => typeof window !== 'undefined' && typeof window.confirm === 'function' && window.confirm(message);
   const approved =
     typeof client?.requestUserInteraction === 'function'

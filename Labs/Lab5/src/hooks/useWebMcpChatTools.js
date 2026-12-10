@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { z } from 'zod';
+import { askUserConsent } from '../agent/webmcpRegistry.js';
 import { sendRoomMessage } from '../lib/api.js';
 
 const toolName = 'sendSupportMessage';
@@ -44,21 +45,13 @@ export function useWebMcpChatTools(roomId) {
       async execute(params, client) {
         const { text } = sendMessageSchema.parse(params);
 
-        if (typeof client?.requestUserInteraction === 'function') {
-          const approved = await client.requestUserInteraction();
-          if (approved === false) {
-            throw new Error('The user declined to send the support message.');
-          }
-        } else {
-          if (typeof window === 'undefined' || typeof window.confirm !== 'function') {
-            throw new Error('User confirmation is unavailable; the message was not sent.');
-          }
-          const approved = window.confirm(
-            `Send this support message to the community room?\n\n${text}`,
-          );
-          if (!approved) {
-            throw new Error('The user declined to send the support message.');
-          }
+        // Fail-closed: chỉ gửi khi người dùng xác nhận đúng `true` (rules 8.5).
+        const approved = await askUserConsent(
+          client,
+          `Send this support message to the community room?\n\n${text}`,
+        );
+        if (!approved) {
+          throw new Error('The user declined to send the support message.');
         }
 
         const message = await sendRoomMessage(roomId, text);

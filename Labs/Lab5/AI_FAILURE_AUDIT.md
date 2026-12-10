@@ -14,6 +14,7 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 | 6 | HW1-01, HW1-02 | Lệnh kiểm chứng "chờ DB" thiếu nạp `.env` | Lệnh sai | `docs(audit): log env-file omission in verification commands` |
 | 7 | HW1-04 | HUD làm tròn fps làm số hiển thị mâu thuẫn với badge ở biên | Code sai | `feat(reels): recoil telemetry hud overlay` |
 | 8 | HW1-04 | HUD `position: absolute` bị header fixed đè | Code sai (layout) | `fix(reels): move telemetry hud out of header overlay` |
+| 9 | S3-08 | Consent `sendSupportMessage` fail-open khi `requestUserInteraction` trả `undefined` | Code sai (bảo mật) | `fix(agent): fail-closed consent for sendSupportMessage` |
 
 ---
 
@@ -131,6 +132,26 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
   .telemetry-hud { margin-block-end: 0.75rem; padding: 0.75rem; ... }
   ```
 
+## 9. S3-08: Xác nhận `sendSupportMessage` fail-open
+
+- **Prompt:** Làm S3-08 tool `sendSupportMessage` gọi `client.requestUserInteraction()` trước khi POST; từ chối → throw.
+- **Code sai:**
+  ```js
+  const approved = await client.requestUserInteraction();
+  if (approved === false) throw new Error('The user declined ...');
+  await sendRoomMessage(roomId, text); // undefined vẫn đi tới đây
+  ```
+- **Nguyên nhân:** AI theo slide gọi `requestUserInteraction()` không có tham số và chỉ chặn khi kết quả đúng bằng `false`. Spec hiện hành là `requestUserInteraction(callback)`, Promise trả về kết quả của callback; gọi không callback (hoặc bản cài đặt trả `undefined`) thì không ai hỏi người dùng mà điều kiện `=== false` vẫn cho qua → tin nhắn được POST không có đồng ý (vi phạm rules 8.5, mục cấm #5). Phát hiện khi viết `draftCommunityAppeal` ở HW2-05.
+- **Cách sửa:** Hàm dùng chung `askUserConsent` (trong `webmcpRegistry.js`), fail-closed: chỉ `=== true` mới là đồng ý.
+  ```js
+  const approved =
+    typeof client?.requestUserInteraction === 'function'
+      ? await client.requestUserInteraction(async () => ask())
+      : ask(); // ask() = window.confirm(message)
+  return approved === true;
+  ```
+  Kiểm chứng: client trả `undefined` → `false`; confirm `true` → `true`; confirm `false` (có/không client) → `false`.
+
 ---
 
 ## Bài học
@@ -142,4 +163,5 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 - Với API web mới (WebMCP), đối chiếu spec hiện hành thay vì tin hoàn toàn vào slide hoặc AI (lỗi 5).
 - Trước khi soạn lệnh chạy tay, đọc `package.json` để biết cách repo nạp `.env` (lỗi 6).
 - Làm tròn khi hiển thị không được làm mất phần số quyết định ngưỡng; luôn thử ca biên trên UI, không chỉ trong lib (lỗi 7).
+- Cổng xác nhận phải fail-closed: chỉ chấp nhận đúng `true`, không chặn riêng `false` (lỗi 9).
 - Trước khi đặt phần tử `absolute`/`fixed`, đọc toàn bộ lớp overlay đang có (header, ticker) và kiểm tra ở 375/768/1280px (lỗi 8).
