@@ -53,9 +53,18 @@ button {
   cursor: pointer;
 }
 
-button:focus-visible {
+/* Focus ring cho mọi phần tử tương tác (HW3-06), không chỉ button.
+   --accent trên nền trang: 6.14:1 (light), 9.84:1 (dark) ≥ 3:1 (WCAG 1.4.11). */
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+/* Nền video/đen của Reels: accent light chỉ 2.94:1 trên #080b12 → dùng vòng trắng + viền đen
+   (lấp khoảng outline-offset) để thấy được trên cả khung video sáng lẫn tối. */
+:where(.app-header--overlay, .reels-feed, .reels-filter) :focus-visible {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 2px #000000;
 }
 
 button:disabled {
@@ -108,6 +117,11 @@ button:disabled {
 .auth-control__message {
   flex-basis: 100%;
   color: #b42318;
+}
+
+/* #b42318 trên nền dark #111827 chỉ 2.70:1 → #fca5a5 = 9.35:1. */
+:root[data-theme='dark'] .auth-control__message {
+  color: #fca5a5;
 }
 
 .app-navigation [aria-current='page'] {
