@@ -1,8 +1,17 @@
 import Pusher from 'pusher';
+import { ROOM_IDS, isValidRoomId } from './config/rooms.js';
 import Message from './models/Message.js';
 
 const reconnectDelayMs = 1000;
-const messageInsertPipeline = [{ $match: { operationType: 'insert' } }];
+
+// Lọc ngay trên MongoDB (rules 13.5.2): chỉ insert của phòng hợp lệ mới tới server.
+// Tin chèn tay vào Atlas với roomId lạ không bao giờ được broadcast.
+export const messageInsertPipeline = [
+  { $match: { operationType: 'insert', 'fullDocument.roomId': { $in: [...ROOM_IDS] } } },
+];
+
+// Mỗi phòng 1 channel riêng → client phòng A không nhận event phòng B.
+export const roomChannelName = (roomId) => `room-${roomId}`;
 
 export function startMessageChangeStream() {
   const pusherConfig = {
@@ -40,6 +49,10 @@ export function startMessageChangeStream() {
       console.error('Cannot broadcast a message change without its document, ID, and room ID.');
       return;
     }
+    // Phòng thủ thêm một lớp nếu pipeline bị đổi sau này.
+    if (!isValidRoomId(message.roomId)) {
+      return;
+    }
 
     const payload = {
       _id: message._id.toString(),
@@ -53,7 +66,7 @@ export function startMessageChangeStream() {
     };
 
     try {
-      await pusher.trigger(`room-${message.roomId}`, 'chat-message', payload);
+      await pusher.trigger(roomChannelName(message.roomId), 'chat-message', payload);
     } catch (error) {
       console.error('Failed to broadcast a chat message through Pusher.', error);
     }
