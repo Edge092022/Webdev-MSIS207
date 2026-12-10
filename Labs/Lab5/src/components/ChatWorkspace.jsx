@@ -23,6 +23,8 @@ export default function ChatWorkspace() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState('');
+  // Trạng thái UI cục bộ của drawer (không cần vào store chung).
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   // Đổi phòng chỉ đổi activeRoom; hook tự cleanup phòng cũ (rules 13.5.4).
   useRealtimeRoom(activeRoom);
@@ -101,50 +103,77 @@ export default function ChatWorkspace() {
   return (
     <section className="chat-workspace" aria-label="Community chat">
       <h2>Community chat</h2>
-      <nav className="chat-workspace__rooms" aria-label="Chat rooms">
-        {ROOMS.map((room) => (
+      <div className="chat-workspace__layout">
+        {/* Drawer phòng (HW3-05): container < 600px → ẩn sau nút toggle; ≥ 600px → cột bên luôn hiện (CSS @container). */}
+        <aside className="chat-workspace__sidebar">
           <button
-            key={room.id}
             type="button"
-            aria-pressed={room.id === activeRoom}
-            onClick={() => dispatch({ type: 'SET_ROOM', payload: room.id })}
+            className="chat-workspace__drawer-toggle"
+            aria-expanded={isDrawerOpen}
+            aria-controls="chat-rooms-drawer"
+            onClick={() => setIsDrawerOpen((open) => !open)}
           >
-            {room.name}
+            Rooms: {activeRoomName}
           </button>
-        ))}
-      </nav>
-      <h3 className="chat-workspace__room-title">{activeRoomName}</h3>
-      {!isAuthReady && <p role="status">Checking sign-in status…</p>}
-      {isAuthReady && !user && <p>Sign in with Google to read and send messages.</p>}
-      {error && <p className="chat-workspace__error" role="alert">{error}</p>}
-      {user && isLoading && <p role="status">Loading message history…</p>}
-      <ol className="chat-workspace__messages" aria-live="polite" aria-relevant="additions text">
-        {user &&
-          messages.map((message) => (
-            <li className="chat-workspace__message" key={message._id}>
-              <div className="chat-workspace__message-meta">
-                <strong>{message.senderName}</strong>
-                <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
-              </div>
-              <p>{message.text}</p>
-            </li>
-          ))}
-      </ol>
-      {user && messages.length === 0 && !isLoading && <p>No messages yet. Start the conversation.</p>}
-      <form className="chat-workspace__form" onSubmit={handleSubmit}>
-        <label htmlFor="chat-message">Message</label>
-        <textarea
-          id="chat-message"
-          value={draft}
-          maxLength={2000}
-          rows={3}
-          onChange={(event) => setDraft(event.target.value)}
-          disabled={!user || isSending}
-        />
-        <button type="submit" disabled={!user || !draft.trim() || isSending}>
-          {isSending ? 'Sending…' : 'Send'}
-        </button>
-      </form>
+          <nav
+            id="chat-rooms-drawer"
+            className="chat-workspace__rooms"
+            aria-label="Chat rooms"
+            data-open={isDrawerOpen}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setIsDrawerOpen(false);
+            }}
+          >
+            {ROOMS.map((room) => (
+              <button
+                key={room.id}
+                type="button"
+                aria-pressed={room.id === activeRoom}
+                onClick={() => {
+                  dispatch({ type: 'SET_ROOM', payload: room.id });
+                  setIsDrawerOpen(false);
+                }}
+              >
+                {room.name}
+              </button>
+            ))}
+          </nav>
+        </aside>
+        <div className="chat-workspace__main">
+          <h3 className="chat-workspace__room-title">{activeRoomName}</h3>
+          {!isAuthReady && <p role="status">Checking sign-in status…</p>}
+          {isAuthReady && !user && <p>Sign in with Google to read and send messages.</p>}
+          {error && <p className="chat-workspace__error" role="alert">{error}</p>}
+          {user && isLoading && <p role="status">Loading message history…</p>}
+          <ol className="chat-workspace__messages" aria-live="polite" aria-relevant="additions text">
+            {user &&
+              messages.map((message) => (
+                <li className="chat-workspace__message" key={message._id}>
+                  <div className="chat-workspace__message-meta">
+                    <strong>{message.senderName}</strong>
+                    <time dateTime={message.createdAt}>{formatMessageTime(message.createdAt)}</time>
+                  </div>
+                  <p>{message.text}</p>
+                </li>
+              ))}
+          </ol>
+          {user && messages.length === 0 && !isLoading && <p>No messages yet. Start the conversation.</p>}
+          <form className="chat-workspace__form" onSubmit={handleSubmit}>
+            <label htmlFor="chat-message">Message</label>
+            <textarea
+              id="chat-message"
+              value={draft}
+              maxLength={2000}
+              rows={3}
+              onChange={(event) => setDraft(event.target.value)}
+              disabled={!user || isSending}
+            />
+            <button type="submit" disabled={!user || !draft.trim() || isSending}>
+              {isSending ? 'Sending…' : 'Send'}
+            </button>
+          </form>
+        </div>
+      </div>
     </section>
   );
 }

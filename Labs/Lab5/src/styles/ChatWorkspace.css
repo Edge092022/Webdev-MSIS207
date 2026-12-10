@@ -8,14 +8,70 @@
   margin: 0;
 }
 
+/* HW3-05: đo bề rộng của chính khung chat (không phải viewport) → drawer đúng cả khi khung bị đặt hẹp. */
+.chat-workspace {
+  container: chat / inline-size;
+}
+
+.chat-workspace__layout,
+.chat-workspace__main,
+.chat-workspace__sidebar {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.chat-workspace__drawer-toggle {
+  min-height: 44px;
+  justify-self: start;
+  padding: 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: inherit;
+  background: var(--surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chat-workspace__drawer-toggle::after {
+  content: ' ▾';
+}
+
+.chat-workspace__drawer-toggle[aria-expanded='true']::after {
+  content: ' ▴';
+}
+
+/* < 600px: drawer đóng mặc định, mở khi toggle. */
 .chat-workspace__rooms {
-  display: flex;
-  flex-wrap: wrap;
+  display: none;
+  flex-direction: column;
   gap: 0.5rem;
+}
+
+.chat-workspace__rooms[data-open='true'] {
+  display: flex;
+}
+
+/* ≥ 600px: cột phòng cố định bên trái, ẩn nút toggle. */
+@container chat (min-width: 600px) {
+  .chat-workspace__layout {
+    grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+  }
+
+  .chat-workspace__drawer-toggle {
+    display: none;
+  }
+
+  .chat-workspace__rooms,
+  .chat-workspace__rooms[data-open='true'] {
+    display: flex;
+  }
 }
 
 .chat-workspace__rooms button {
   min-height: 44px;
+  text-align: start;
   padding: 0 1rem;
   border: 1px solid var(--border);
   border-radius: 999px;
