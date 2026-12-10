@@ -93,7 +93,7 @@ Thứ tự phụ thuộc: `P0 → S1 → S2 → S3 → HW1 → HW2 → HW3 → D
 
 | ID | Task | File | Tiêu chí hoàn thành | Kiểm chứng | Ước lượng | Commit | Trạng thái |
 |---|---|---|---|---|---|---|---|
-| HW3-01 | Danh sách phòng hợp lệ ở client + server; route messages trả 400 với room lạ | `src/lib/rooms.js`, `server/config/rooms.js`, `server/routes/messages.js` | Room lạ → 400 | curl room lạ | 25' | `feat(chat): shared room whitelist with server validation` | Todo |
+| HW3-01 | Danh sách phòng hợp lệ ở client + server; route messages trả 400 với room lạ | `src/lib/rooms.js`, `src/lib/rooms.test.js`, `server/config/rooms.js`, `server/routes/messages.js`, `src/context/appReducer.js`, `src/components/AppealDraftPanel.jsx` | Room lạ → 400 | curl room lạ | 25' | `feat(chat): shared room whitelist with server validation` | Done |
 | HW3-02 | UI chọn 2 phòng (Community Appeal Hub, Hen Ho Nhung Khong Yeu), `SET_ROOM`, hook tự cleanup phòng cũ | `ChatWorkspace.jsx`, `appReducer.js` | Đổi phòng không lẫn tin | WS vẫn **1** kết nối sau 20 tin + đổi phòng nhiều lần | 40' | `feat(chat): multi-room switching` | Todo |
 | HW3-03 | Change stream `$match` theo `fullDocument.roomId` thuộc danh sách, chỉ broadcast đúng channel | `server/changeStream.js` | Tin phòng A không hiện ở phòng B | 2 tab, 2 phòng | 20' | `refactor(realtime): scope change stream broadcast per room` | Todo |
 | HW3-04 | Pusher private channel `private-room-${roomId}` + `POST /api/pusher/auth` qua `verifyFirebaseToken` (rules 13.5.3) | `server/routes/pusherAuth.js`, `server/changeStream.js`, `useRealtimeRoom.js` | Chưa đăng nhập → không subscribe được (401) | DevTools Network: auth 401/200 | 45' | `feat(realtime): firebase-guarded pusher private channels` | Todo |

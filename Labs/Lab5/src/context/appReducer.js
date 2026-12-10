@@ -1,3 +1,5 @@
+import { DEFAULT_ROOM_ID } from '../lib/rooms.js';
+
 export const initialState = {
   theme: 'light',
   activeTab: 'evidence',
@@ -7,7 +9,7 @@ export const initialState = {
   reelFilter: { playerTag: 'all', stage: 'all' },
   currentPage: 1,
   pageSize: 6,
-  activeRoom: 'community-appeal-hub',
+  activeRoom: DEFAULT_ROOM_ID,
   messages: [],
   // Bản nháp appeal do tool WebMCP stage (HW2-04/05): null | { reelId, playerTag, text }.
   // Chỉ nằm trong state; người dùng tự sửa rồi bấm gửi hoặc hủy ở AppealDraftPanel.

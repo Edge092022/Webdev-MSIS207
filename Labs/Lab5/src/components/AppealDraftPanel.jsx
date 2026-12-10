@@ -2,10 +2,8 @@ import { useState } from 'react';
 import { useAppDispatch, useAppState } from '../context/AppProvider.jsx';
 import { APPEAL_DRAFT_MAX_LENGTH } from '../context/appReducer.js';
 import { sendRoomMessage } from '../lib/api.js';
+import { APPEAL_ROOM_ID } from '../lib/rooms.js';
 import '../styles/AppealDraftPanel.css';
-
-// Phòng nhận appeal. HW3-01 sẽ chuyển sang danh sách phòng chung src/lib/rooms.js.
-const APPEAL_ROOM_ID = 'community-appeal-hub';
 
 // Bản nháp do tool WebMCP stage (rules 13.4.3). Tool không gọi API ghi;
 // chỉ người dùng bấm "Send appeal" ở đây mới gửi.

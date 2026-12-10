@@ -1,27 +1,23 @@
 import { Router } from 'express';
+import { ROOM_IDS, isValidRoomId } from '../config/rooms.js';
 import Message from '../models/Message.js';
 import { verifyFirebaseToken } from '../middleware/verifyFirebaseToken.js';
 
 const messagesRouter = Router();
 const messageMaxLength = 2000;
-const roomIdMaxLength = 100;
 const messageHistoryLimit = 100;
 
-function getRoomId(req, res) {
-  const roomId = req.params.roomId.trim();
-  if (!roomId || roomId.length > roomIdMaxLength) {
-    res.status(400).json({ error: `Room ID must be between 1 and ${roomIdMaxLength} characters.` });
-    return null;
+// Room lạ → 400 (rules 13.5.2). Chạy trước verifyFirebaseToken: room không tồn tại thì
+// không cần xác thực mới biết, và không tốn lượt verify token.
+function requireKnownRoom(req, res, next) {
+  if (!isValidRoomId(req.params.roomId)) {
+    return res.status(400).json({ error: 'Unknown chat room.', rooms: ROOM_IDS });
   }
-
-  return roomId;
+  return next();
 }
 
-messagesRouter.get('/:roomId/messages', verifyFirebaseToken, async (req, res) => {
-  const roomId = getRoomId(req, res);
-  if (!roomId) {
-    return;
-  }
+messagesRouter.get('/:roomId/messages', requireKnownRoom, verifyFirebaseToken, async (req, res) => {
+  const { roomId } = req.params;
 
   const messages = await Message.find({ roomId })
     .sort({ createdAt: -1, _id: -1 })
@@ -31,11 +27,8 @@ messagesRouter.get('/:roomId/messages', verifyFirebaseToken, async (req, res) =>
   return res.status(200).json(messages.reverse());
 });
 
-messagesRouter.post('/:roomId/messages', verifyFirebaseToken, async (req, res) => {
-  const roomId = getRoomId(req, res);
-  if (!roomId) {
-    return;
-  }
+messagesRouter.post('/:roomId/messages', requireKnownRoom, verifyFirebaseToken, async (req, res) => {
+  const { roomId } = req.params;
 
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   if (!text) {
