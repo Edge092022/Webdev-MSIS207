@@ -30,14 +30,12 @@
   object-fit: cover;
 }
 
-.reel-card__play-toggle {
-  position: absolute;
-  top: 5rem;
-  right: 1rem;
-  z-index: 2;
-  border-color: rgb(255 255 255 / 55%);
-  color: #ffffff;
-  background: rgb(0 0 0 / 65%);
+/* Hàng nút trong .reel-card__details (theo dòng chảy, không absolute) → không đụng header fixed ở mọi bề rộng. */
+.reel-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
 }
 
 .reel-card__details {
@@ -56,7 +54,6 @@
 .reel-card__details p {
   margin: 0;
 }
-
 .reel-card__details p {
   margin-block-start: 0.5rem;
 }

@@ -133,21 +133,6 @@ export default function ReelCard({ reel, onRequestPlay }) {
         }}
         onPause={() => setIsPlaying(false)}
       />
-      <button
-        type="button"
-        className="reel-card__play-toggle"
-        aria-label={`${isPlaying ? 'Pause' : 'Play'} ${reel.title}`}
-        aria-pressed={isPlaying}
-        onClick={() => {
-          if (videoRef.current?.paused) {
-            startPlayback();
-          } else {
-            videoRef.current?.pause();
-          }
-        }}
-      >
-        {isPlaying ? 'Pause' : 'Play'}
-      </button>
       <div className="reel-card__details">
         {/* HUD nằm trong khung details (không absolute) để không bị header fixed đè. */}
         <RecoilTelemetryHud reel={reel} />
@@ -157,16 +142,34 @@ export default function ReelCard({ reel, onRequestPlay }) {
         </p>
         {playbackError && <p role="status">{playbackError}</p>}
         <p>Appeal signatures: {reel.endorsements ?? 0}</p>
-        <button
-          type="button"
-          className="reel-card__sign"
-          aria-pressed={isSigned}
-          aria-busy={isSigning}
-          aria-label={`${isSigned ? 'Signed appeal for' : 'Sign appeal for'} ${reel.title}`}
-          onClick={handleSign}
-        >
-          {isSigning ? 'Signing…' : isSigned ? 'Signed ✓' : 'Sign appeal'}
-        </button>
+        {/* Play/Pause nằm trong khung details neo ở đáy (không absolute) để không chồng lên header fixed. */}
+        <div className="reel-card__actions">
+          <button
+            type="button"
+            className="reel-card__play-toggle"
+            aria-label={`${isPlaying ? 'Pause' : 'Play'} ${reel.title}`}
+            aria-pressed={isPlaying}
+            onClick={() => {
+              if (videoRef.current?.paused) {
+                startPlayback();
+              } else {
+                videoRef.current?.pause();
+              }
+            }}
+          >
+            {isPlaying ? 'Pause' : 'Play'}
+          </button>
+          <button
+            type="button"
+            className="reel-card__sign"
+            aria-pressed={isSigned}
+            aria-busy={isSigning}
+            aria-label={`${isSigned ? 'Signed appeal for' : 'Sign appeal for'} ${reel.title}`}
+            onClick={handleSign}
+          >
+            {isSigning ? 'Signing…' : isSigned ? 'Signed ✓' : 'Sign appeal'}
+          </button>
+        </div>
         {signError && <p role="alert">{signError}</p>}
       </div>
       <div className="reel-card__ticker" aria-hidden="true">

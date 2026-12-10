@@ -15,6 +15,7 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 | 7 | HW1-04 | HUD làm tròn fps làm số hiển thị mâu thuẫn với badge ở biên | Code sai | `feat(reels): recoil telemetry hud overlay` |
 | 8 | HW1-04 | HUD `position: absolute` bị header fixed đè | Code sai (layout) | `fix(reels): move telemetry hud out of header overlay` |
 | 9 | S3-08 | Consent `sendSupportMessage` fail-open khi `requestUserInteraction` trả `undefined` | Code sai (bảo mật) | `fix(agent): fail-closed consent for sendSupportMessage` |
+| 10 | S2-05 | Nút Play/Pause `absolute` bị chồng lên nút theme của header fixed ở 375px | Code sai (layout) | `fix(reels): keep play toggle clear of header controls` |
 
 ---
 
@@ -152,6 +153,26 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
   ```
   Kiểm chứng: client trả `undefined` → `false`; confirm `true` → `true`; confirm `false` (có/không client) → `false`.
 
+## 10. S2-05: Nút Play/Pause chồng lên header ở 375px
+
+- **Prompt:** Làm S2-05 autoplay `IntersectionObserver` + nút play/pause `aria-pressed` trên `ReelCard`.
+- **Code sai:**
+  ```css
+  .reel-card__play-toggle { position: absolute; top: 5rem; right: 1rem; z-index: 2; ... }
+  ```
+  Ở tab Reels, `.app-header--overlay` là `position: fixed; top: 0; z-index: 3`. Ở 375px nav + nút đăng nhập + nút "Light mode" xuống nhiều hàng, header cao ~128px, nên nút ở `top: 5rem` (80px) nằm đúng chỗ nút theme ở góc phải. Người dùng phát hiện khi kiểm tra trên trình duyệt.
+- **Nguyên nhân:** Cùng gốc với lỗi #8: AI đặt phần tử `absolute` theo toạ độ cố định mà không đọc lớp overlay của `App.css` và không thử ở màn hẹp. Khi sửa lỗi #8 (HUD), AI chỉ dời HUD mà không rà các phần tử `absolute` khác trong cùng thẻ reel.
+- **Cách sửa:** Bỏ `position: absolute`, đưa nút vào hàng `.reel-card__actions` trong `.reel-card__details` (khung neo ở đáy, cạnh nút Sign appeal), nên nút theo dòng chảy và không vào vùng header ở 375/768/1280px:
+  ```jsx
+  <div className="reel-card__actions">
+    <button className="reel-card__play-toggle" aria-pressed={isPlaying} ...>{isPlaying ? 'Pause' : 'Play'}</button>
+    <button className="reel-card__sign" ...>...</button>
+  </div>
+  ```
+  ```css
+  .reel-card__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 0.5rem; }
+  ```
+
 ---
 
 ## Bài học
@@ -165,3 +186,4 @@ Báo cáo các lỗi thực tế do AI gây ra (hoặc do tài liệu/AI đưa t
 - Làm tròn khi hiển thị không được làm mất phần số quyết định ngưỡng; luôn thử ca biên trên UI, không chỉ trong lib (lỗi 7).
 - Cổng xác nhận phải fail-closed: chỉ chấp nhận đúng `true`, không chặn riêng `false` (lỗi 9).
 - Trước khi đặt phần tử `absolute`/`fixed`, đọc toàn bộ lớp overlay đang có (header, ticker) và kiểm tra ở 375/768/1280px (lỗi 8).
+- Sửa một lỗi layout thì rà mọi phần tử cùng kiểu trong component, không chỉ phần tử vừa báo lỗi (lỗi 10).
