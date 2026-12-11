@@ -47,3 +47,9 @@ Ghi lại mỗi lần code do AI sinh ra bị sai (API không tồn tại, packa
 2. **Faulty AI output:** Test "allows a localhost Origin" tạo `new Request('http://127.0.0.1:3333/mcp', { headers: { origin: 'http://localhost:5173' } })` và kỳ vọng 200, nhưng nhận 403 với body `{"message":"Missing Host header"}`.
 3. **Root-cause explanation:** Một `Request` của WHATWG/undici tạo bằng tay không tự sinh header `Host` (chỉ được thêm khi gửi qua mạng). Code server từ chối đúng; AI viết test sai giả định.
 4. **Verified manual fix:** Thêm `host: '127.0.0.1:3333'` vào test, giữ hành vi chặn khi thiếu Host. Thêm case Host lạ → 403. Test qua socket thật (`startHttpServer(0)`) xác nhận `address === '127.0.0.1'`. Kết quả: 18/18 test pass.
+
+### F7 – Kiểu của `vi.fn` mock cho callback duyệt (2026-12-11, task C12)
+1. **Prompt issued:** "Test luồng approval của ToolLoopAgent bằng mock model."
+2. **Faulty AI output:** `const ask = vi.fn(async () => false)` rồi đọc `ask.mock.calls[0]?.[0].diff`. `tsc` báo TS2493 "Tuple type '[]' of length '0' has no element at index '0'" (Vitest vẫn chạy pass, vì lỗi chỉ ở mức kiểu).
+3. **Root-cause explanation:** Vitest suy ra kiểu tham số của mock từ hàm cài sẵn; hàm không khai báo tham số nên `mock.calls` có kiểu `[][]`. AI không ghi kiểu `AskApproval` cho mock.
+4. **Verified manual fix:** `vi.fn<AskApproval>(async () => false)`; đồng thời thêm `@ai-sdk/provider` vào devDependencies vì test import type `LanguageModelV4GenerateResult` (trước đó chỉ có gián tiếp). Kết quả: `npm run typecheck` pass, 7/7 test pass.
