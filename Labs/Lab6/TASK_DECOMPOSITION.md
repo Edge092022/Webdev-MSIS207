@@ -87,7 +87,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | C7 | Middleware Firebase auth (401) + `/api/v2/media/sign` | 1.1/1.2 | `middleware/auth.ts`, `routes/media.ts`, `lib/s3.ts`, test | 401 thiếu token; 400 Zod; ContentType bound; expiresIn 120 | ☑ |
 | C8 | Multer avatar: memoryStorage, 5MB, magic bytes + supertest | 1.2 | `routes/avatar.ts`, `lib/magicBytes.ts`, test | 401/400(size, MIME, magic)/200 pass | ☑ |
 | C9 | `MediaUpload.tsx` direct PUT + progress + POST metadata | 1.1 | `src/components/MediaUpload.tsx`, `src/lib/api.ts` | Check 5MB+MIME client; Bearer token; `res.ok`; `<progress>` | ☑ |
-| C10 | Scaffold `mcp-audit-server` + `check_env_leaks` | 2.1 | `packages/mcp-audit-server/src/{server.ts,stdio.ts,tools/checkEnvLeaks.ts}` | `registerTool`, log qua stderr, `isError` khi lỗi | ☐ |
+| C10 | Scaffold `mcp-audit-server` + `check_env_leaks` | 2.1 | `packages/mcp-audit-server/src/{server.ts,stdio.ts,tools/checkEnvLeaks.ts}` | `registerTool`, log qua stderr, `isError` khi lỗi | ☑ |
 | C11 | `audit_wcag_buttons` + outputSchema + Streamable HTTP + tests | 2.1 | `tools/auditWcagButtons.ts`, `http.ts`, `test/fixtures/*`, tests | structuredContent khớp schema; 127.0.0.1; Origin sai → 403; tests pass | ☐ |
 | C12 | `agent/qaAgent.ts` ToolLoopAgent, stop 20 bước, approval applyPatch | 2.2 | `agent/{package.json,tsconfig.json,qaAgent.ts,tools/*}` | typecheck pass không cần API key; applyPatch cần duyệt | ☐ |
 | C13 | `.mcp.json`, agent README, hoàn thiện AGENTS + AUDIT | 2.2 | `.mcp.json`, `agent/README.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md` | 3 MCP server cấu hình; tài liệu đầy đủ | ☐ |
@@ -115,6 +115,9 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D17 | Kiểm tra file avatar | `fileFilter` loại sớm theo MIME khai báo, sau đó kiểm tra **magic bytes** (`FF D8 FF`, `89 50 4E 47 0D 0A 1A 0A`, `RIFF....WEBP`) và lưu với `ContentType` lấy từ bytes thật; `MulterError` → 400 trong error middleware chung | Không tin extension hay MIME do client gửi |
 | D18 | Client upload | Logic tách ra `lib/upload.ts` (`checkFile`, `signUpload`, `putWithProgress`, `createPost`); `MediaUpload` bọc `CreatePost` và hiển thị `<progress>` theo từng bước; PUT dùng `XMLHttpRequest` với `Content-Type = file.type` (đúng header đã ký ở D15); post vừa tạo được `addLocal` vào feed, dedup bỏ qua event Pusher dội lại | Test được bằng Vitest (stub `fetch`); progress chỉ có ở XHR; tránh post hiện hai lần |
 | D19 | CORS khi PUT lên R2/S3 | Phải cấu hình CORS của bucket cho phép `PUT` + header `Content-Type` từ origin web (cấu hình trên dashboard, không nằm trong code) | Trình duyệt sẽ chặn PUT nếu thiếu cấu hình này |
+| D20 | SDK MCP | `@modelcontextprotocol/server` **2.5.0** (đã kiểm tra: v2 có thật trên npm, peer `zod ^4.2`), stdio import từ `@modelcontextprotocol/server/stdio`; đăng ký bằng `server.registerTool(name, { inputSchema: z.object(...), outputSchema }, cb)` (dạng raw shape đã `@deprecated` trong d.ts) | Đúng package của đề; dùng API không deprecated |
+| D21 | `check_env_leaks` | Rule regex: AWS key, Google key, private key, `sk-…`, gán `secret/api_key/token/password = '<giá trị có cả chữ lẫn số>'`, `*.herokuapp.com`, `.env*` không khớp `.gitignore` (bỏ qua `.env.example`); bỏ qua lockfile, `node_modules`, `dist`; secret trong output được redact | Giảm cảnh báo nhầm (xem F5); không làm lộ lại secret qua output |
+| D22 | Fixture có secret giả | Commit `test/fixtures/leaky/src/config.ts` với key mẫu chính thức của AWS (`AKIAIOSFODNN7EXAMPLE`); file `.env` của fixture được tạo trong thư mục tạm khi test | Không bị GitHub push protection chặn; `.gitignore` không cho commit `.env` |
 
 (Sẽ bổ sung trong quá trình làm.)
 

@@ -35,3 +35,9 @@ Ghi lại mỗi lần code do AI sinh ra bị sai (API không tồn tại, packa
 2. **Faulty AI output:** `getSignedUrl(client, new PutObjectCommand({ ..., ContentType }), { expiresIn: 120 })` với giả định Content-Type đã bị khóa. Test supertest cho thấy `X-Amz-SignedHeaders=content-length;host`, không có `content-type`, nên client vẫn PUT được file với MIME khác.
 3. **Root-cause explanation:** Presigner của SDK v3 mặc định đưa `content-type` vào `unsignableHeaders`. Muốn ký phải truyền `signableHeaders` (đã xác nhận trong `@smithy/types/dist-types/signature.d.ts`: "signableHeaders… override those provided via unsignableHeaders"). AI dựa vào ví dụ cũ mà không kiểm tra URL thực tế sinh ra.
 4. **Verified manual fix:** Thêm `signableHeaders: new Set(['content-type'])`. Test `media.test.ts` kiểm tra `X-Amz-SignedHeaders` chứa `content-type` và `X-Amz-Expires=120`: pass, 10/10 test. Cùng lúc sửa assertion trong test, vì AI giả định path-style `/bucket/key` trong khi SDK v3 mặc định virtual-hosted (`bucket.host/key`).
+
+### F5 – Rule `hardcoded-secret` quá rộng, báo nhầm (2026-12-11, task C10)
+1. **Prompt issued:** "Tool `check_env_leaks`: quét thư mục, tìm API key/secret hardcode…"
+2. **Faulty AI output:** Regex `(secret|api_key|token|password)\s*[:=]\s*'…{8,}'` chỉ loại các giá trị placeholder. Chạy thử trên chính Lab6, tool báo nhầm 2 chỗ: `apps/api/package-lock.json:209` (`"@aws-sdk/token-providers": "3.x"`) và `LoginDialog.tsx:95` (`'current-password' : 'new-password'`).
+3. **Root-cause explanation:** AI chỉ kiểm tra tên khóa mà không xét hình dạng của giá trị, và không loại lockfile. Test ban đầu chỉ dùng fixture "xấu", không có mẫu "sạch" để bắt cảnh báo nhầm.
+4. **Verified manual fix:** Thêm `looksLikeSecret()` (giá trị phải có cả chữ lẫn số, không phải semver, không phải placeholder) và bỏ qua lockfile. Thêm vào `clean.ts` của test hai mẫu từng bị báo nhầm. Kết quả: 6/6 test pass; quét lại Lab6 chỉ còn các phát hiện trong fixture/test (đều cố ý).
