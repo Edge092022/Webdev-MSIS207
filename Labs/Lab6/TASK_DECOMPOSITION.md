@@ -79,7 +79,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | ID | Mô tả | Ex | File dự kiến | Tiêu chí hoàn thành | Trạng thái |
 |---|---|---|---|---|---|
 | C1 | Tài liệu kế hoạch, quy tắc, khung AGENTS/AUDIT, .gitignore | — | `TASK_DECOMPOSITION.md`, `project-rules.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md`, `.gitignore` | Đủ 5 file, WBS 13 task | ☑ |
-| C2 | Scaffold `apps/web`, `main.tsx` createRoot, `types/post.ts` | 0.1 | `apps/web/{package.json,tsconfig*.json,vite.config.ts,index.html}`, `src/main.tsx`, `src/App.tsx`, `src/types/post.ts` | `typecheck` pass, `#root` thiếu → throw | ☐ |
+| C2 | Scaffold `apps/web`, `main.tsx` createRoot, `types/post.ts` | 0.1 | `apps/web/{package.json,tsconfig*.json,vite.config.ts,index.html}`, `src/main.tsx`, `src/App.tsx`, `src/types/post.ts` | `typecheck` pass, `#root` thiếu → throw | ☑ |
 | C3 | Firebase modular, AuthProvider subscribe 1 lần, LoginDialog | 0.1 | `src/lib/firebase.ts`, `src/auth/AuthProvider.tsx`, `src/auth/LoginDialog.tsx`, `src/auth/schemas.ts`, `.env.example` | deps `[]` + unsubscribe; `<dialog>`, `useId`, `onSubmit`, Zod; typecheck pass | ☐ |
 | C4 | CreatePost native FormData, semantic button | 0.2 | `src/components/CreatePost.tsx` | `new FormData(form)`, không set Content-Type, không console.log/postDat | ☐ |
 | C5 | Feed `key={_id}`, `useSocialFeed` delta + cleanup + test | 0.2 | `src/hooks/useSocialFeed.ts`, `src/lib/mergePost.ts`, `src/components/Feed.tsx`, `PostCard.tsx`, test | Vitest merge/dedup pass; Like là `<button aria-pressed>` | ☐ |
@@ -99,6 +99,9 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D2 | Package/version đề ghi có thể không tồn tại (`@modelcontextprotocol/server` v2, `multer >= 2.3.0`, model cũ) | Kiểm tra `npm view` trước khi cài; nếu không có thì dùng bản thật gần nhất và ghi `AI_FAILURE_AUDIT.md` | Không đoán API (project-rules) |
 | D3 | Không có tài khoản cloud thật | Presign ký offline với key giả; firebase-admin được mock trong Vitest | Test chạy được offline, code vẫn chạy thật khi điền `.env` |
 | D4 | Model AI cho agent | Gemini qua `@ai-sdk/google`, tên model lấy từ env (`QA_MODEL`) | Đề ưu tiên Gemini; không hardcode tên model đã cũ |
+
+| D5 | Version thực tế (2026-12-11, `npm view`) | react/react-dom 19.3.1, zod 4.6.7, vite 8.4.2, vitest 5.1.2, typescript 7.0.2 | Bản mới nhất thật; Zod v4 dùng `z.url()`, `z.iso.datetime()` (API top-level mới của v4) |
+| D6 | Scaffold web | Tự viết file thay vì `npm create vite` | Template sinh nhiều file mẫu không cần; giữ một `tsconfig.json` strict duy nhất, `vite.config.ts` import `defineConfig` từ `vitest/config` để có khóa `test` có type |
 
 (Sẽ bổ sung trong quá trình làm.)
 
