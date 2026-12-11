@@ -81,7 +81,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | C1 | Tài liệu kế hoạch, quy tắc, khung AGENTS/AUDIT, .gitignore | — | `TASK_DECOMPOSITION.md`, `project-rules.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md`, `.gitignore` | Đủ 5 file, WBS 13 task | ☑ |
 | C2 | Scaffold `apps/web`, `main.tsx` createRoot, `types/post.ts` | 0.1 | `apps/web/{package.json,tsconfig*.json,vite.config.ts,index.html}`, `src/main.tsx`, `src/App.tsx`, `src/types/post.ts` | `typecheck` pass, `#root` thiếu → throw | ☑ |
 | C3 | Firebase modular, AuthProvider subscribe 1 lần, LoginDialog | 0.1 | `src/lib/firebase.ts`, `src/auth/AuthProvider.tsx`, `src/auth/LoginDialog.tsx`, `src/auth/schemas.ts`, `.env.example` | deps `[]` + unsubscribe; `<dialog>`, `useId`, `onSubmit`, Zod; typecheck pass | ☑ |
-| C4 | CreatePost native FormData, semantic button | 0.2 | `src/components/CreatePost.tsx` | `new FormData(form)`, không set Content-Type, không console.log/postDat | ☐ |
+| C4 | CreatePost native FormData, semantic button | 0.2 | `src/components/CreatePost.tsx` | `new FormData(form)`, không set Content-Type, không console.log/postDat | ☑ |
 | C5 | Feed `key={_id}`, `useSocialFeed` delta + cleanup + test | 0.2 | `src/hooks/useSocialFeed.ts`, `src/lib/mergePost.ts`, `src/components/Feed.tsx`, `PostCard.tsx`, test | Vitest merge/dedup pass; Like là `<button aria-pressed>` | ☐ |
 | C6 | Scaffold `apps/api` Express 5 + Mongoose 8 + Post + GET/POST | 1.2 | `apps/api/src/{app.ts,server.ts,db.ts}`, `models/Post.ts`, `routes/posts.ts` | Index `authorUid`, `createdAt:-1`; `.limit(20).lean()`; typecheck pass | ☐ |
 | C7 | Middleware Firebase auth (401) + `/api/v2/media/sign` | 1.1/1.2 | `middleware/auth.ts`, `routes/media.ts`, `lib/s3.ts`, test | 401 thiếu token; 400 Zod; ContentType bound; expiresIn 120 | ☐ |
@@ -104,6 +104,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D6 | Scaffold web | Tự viết file thay vì `npm create vite` | Template sinh nhiều file mẫu không cần; giữ một `tsconfig.json` strict duy nhất, `vite.config.ts` import `defineConfig` từ `vitest/config` để có khóa `test` có type |
 | D7 | Firebase | `firebase` 13.5.0 (≥ v10, modular); khởi tạo lazy qua `getFirebaseAuth()`, config validate bằng Zod | Import module không throw khi test/thiếu `.env`; lỗi rõ ràng khi chạy thật mà thiếu config |
 | D8 | displayName | Gọi `updateProfile` một lần ngay lúc đăng ký, không đặt trong effect | Loại bỏ nguyên nhân của bug `useEffect([user, username])` |
+| D9 | CreatePost gửi đi đâu | Form đọc bằng `new FormData(form)`, Zod validate (`File`, ≤ 5MB, MIME) rồi gọi `onCreate(values)`; việc gửi file thực hiện ở C9 (presign + PUT) | Ex 1.1 cấm đẩy file qua API; nhờ vậy cũng không bao giờ phải tự set `Content-Type` multipart |
 
 (Sẽ bổ sung trong quá trình làm.)
 
