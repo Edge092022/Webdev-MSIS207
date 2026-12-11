@@ -23,3 +23,9 @@ Ghi lại mỗi lần code do AI sinh ra bị sai (API không tồn tại, packa
 2. **Faulty AI output:** Gọi `event.currentTarget?.reset()` sau `await login(...)`.
 3. **Root-cause explanation:** Sau khi dispatch xong sự kiện, DOM gán `currentTarget` về `null`. Vì vậy dòng này không reset được form. Đây là lỗi runtime im lặng, `tsc` không bắt được.
 4. **Verified manual fix:** Lưu `const form = event.currentTarget` ngay đầu handler, sau đó gọi `form.reset()`. Lỗi được phát hiện khi review code, typecheck pass.
+
+### F3 – "Mongoose 8" kéo theo driver MongoDB có lỗ hổng critical (2026-12-11, task C6)
+1. **Prompt issued:** "Scaffold `apps/api` Express 5 + Mongoose 8…"
+2. **Faulty AI output:** `npm install mongoose@^8` được coi là "bản mới nhất an toàn". Sau khi cài, `npm audit` báo 2 lỗi critical: `mongoose@8.24.13` → `mongodb@6.20.0` dính GHSA-77w5-j825-v4qm, GHSA-qmhq-mh7j-xr7c, GHSA-c5cf-gf4q-92vj.
+3. **Root-cause explanation:** Đề cố định major 8, nhưng `npm view mongoose version` hiện là 9.13.4. Mongoose 8 khóa `mongodb ~6.20.0`, trong khi 2 advisory chỉ được vá ở driver 7.8 / 7.9. Giả định "pin major cũ vẫn an toàn" là sai.
+4. **Verified manual fix:** Thêm `"overrides": { "mongodb": "6.22.0" }`. Kết quả: `npm ls mongodb` cho thấy 6.22.0 (overridden), `npm audit` còn 2 advisory thay vì 3; typecheck pass, 5/5 test pass. Phần còn lại ghi ở Rủi ro trong TASK_DECOMPOSITION (D11).

@@ -83,7 +83,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | C3 | Firebase modular, AuthProvider subscribe 1 lần, LoginDialog | 0.1 | `src/lib/firebase.ts`, `src/auth/AuthProvider.tsx`, `src/auth/LoginDialog.tsx`, `src/auth/schemas.ts`, `.env.example` | deps `[]` + unsubscribe; `<dialog>`, `useId`, `onSubmit`, Zod; typecheck pass | ☑ |
 | C4 | CreatePost native FormData, semantic button | 0.2 | `src/components/CreatePost.tsx` | `new FormData(form)`, không set Content-Type, không console.log/postDat | ☑ |
 | C5 | Feed `key={_id}`, `useSocialFeed` delta + cleanup + test | 0.2 | `src/hooks/useSocialFeed.ts`, `src/lib/mergePost.ts`, `src/components/Feed.tsx`, `PostCard.tsx`, test | Vitest merge/dedup pass; Like là `<button aria-pressed>` | ☑ |
-| C6 | Scaffold `apps/api` Express 5 + Mongoose 8 + Post + GET/POST | 1.2 | `apps/api/src/{app.ts,server.ts,db.ts}`, `models/Post.ts`, `routes/posts.ts` | Index `authorUid`, `createdAt:-1`; `.limit(20).lean()`; typecheck pass | ☐ |
+| C6 | Scaffold `apps/api` Express 5 + Mongoose 8 + Post + GET/POST | 1.2 | `apps/api/src/{app.ts,server.ts,db.ts}`, `models/Post.ts`, `routes/posts.ts` | Index `authorUid`, `createdAt:-1`; `.limit(20).lean()`; typecheck pass | ☑ |
 | C7 | Middleware Firebase auth (401) + `/api/v2/media/sign` | 1.1/1.2 | `middleware/auth.ts`, `routes/media.ts`, `lib/s3.ts`, test | 401 thiếu token; 400 Zod; ContentType bound; expiresIn 120 | ☐ |
 | C8 | Multer avatar: memoryStorage, 5MB, magic bytes + supertest | 1.2 | `routes/avatar.ts`, `lib/magicBytes.ts`, test | 401/400(size, MIME, magic)/200 pass | ☐ |
 | C9 | `MediaUpload.tsx` direct PUT + progress + POST metadata | 1.1 | `src/components/MediaUpload.tsx`, `src/lib/api.ts` | Check 5MB+MIME client; Bearer token; `res.ok`; `<progress>` | ☐ |
@@ -106,6 +106,9 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D8 | displayName | Gọi `updateProfile` một lần ngay lúc đăng ký, không đặt trong effect | Loại bỏ nguyên nhân của bug `useEffect([user, username])` |
 | D9 | CreatePost gửi đi đâu | Form đọc bằng `new FormData(form)`, Zod validate (`File`, ≤ 5MB, MIME) rồi gọi `onCreate(values)`; việc gửi file thực hiện ở C9 (presign + PUT) | Ex 1.1 cấm đẩy file qua API; nhờ vậy cũng không bao giờ phải tự set `Content-Type` multipart |
 | D10 | Realtime | `pusher-js` 8.6.0 (đã đọc `.d.ts`: `subscribe`, `unsubscribe`, `disconnect`, `Channel.unbind_all`); logic merge tách thành hàm thuần `mergePost`/`applyInsertedEvent` để test bằng Vitest mà không cần DOM hay Pusher | Hook chỉ kết nối các hàm thuần; thiếu `VITE_PUSHER_*` thì tắt realtime, feed vẫn hoạt động |
+| D11 | Mongoose 8 vs 9 | Pin `mongoose@^8.24.13` theo đề (npm latest là 9.13.4); override `mongodb` lên 6.22.0 (bản 6.x cuối) | Đề yêu cầu Mongoose 8. Override vá GHSA-77w5-j825-v4qm. Còn 2 advisory chỉ vá ở driver 7.8 / 7.9 (cần Mongoose 9), xem mục Rủi ro |
+| D12 | Cấu trúc API | `createApp({ auth })` nhận middleware auth qua tham số; một error middleware chung map `ZodError`→400, `HttpError`→status; `.env` nạp bằng `--env-file-if-exists` của Node/tsx thay vì gói `dotenv` | Test bằng supertest không cần DB hay Firebase; bớt một dependency |
+| D13 | Realtime phía server | Sau khi tạo post, gọi `pusher.trigger('posts','inserted', dto)` (gói `pusher` 5.3.4); thiếu env thì bỏ qua, lỗi Pusher chỉ log, không làm fail request | Cung cấp event cho `useSocialFeed` (C5) |
 
 (Sẽ bổ sung trong quá trình làm.)
 
@@ -117,4 +120,5 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | Lộ secret khi commit | Mất key | `.env` gitignored, `.env.example` giá trị giả, tool `check_env_leaks` |
 | Presigned URL bị lạm dụng | Upload file lạ/lớn | Bind `ContentType`, giới hạn size ở Zod, `expiresIn` 120s, key theo uid |
 | Multer giả mạo MIME | Upload file độc | Kiểm tra magic bytes, memoryStorage + limit 5MB, bản Multer đã vá |
+| Driver `mongodb` 6.22 còn GHSA-qmhq-mh7j-xr7c (SRV validation) và GHSA-c5cf-gf4q-92vj (OIDC) | Chỉ ảnh hưởng khi dùng URI `mongodb+srv://` không tin cậy hoặc auth OIDC | Lab dùng `mongodb://127.0.0.1` không OIDC; khi deploy thật nâng lên Mongoose 9 (driver ≥ 7.9) |
 | Pusher event trùng/không hợp lệ | Feed lặp hoặc crash | `safeParse` + dedup theo `_id` |
