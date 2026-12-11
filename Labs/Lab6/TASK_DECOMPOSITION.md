@@ -1,0 +1,113 @@
+# Lab 6 – Task Decomposition (UIT S3T Web, MSIS207)
+
+## 1. Mục tiêu
+Hiện đại hoá một ứng dụng mạng xã hội chia sẻ ảnh (kiểu "Instagram clone" cũ dùng GridFS, Heroku, React 17, Firebase v8) thành stack 2026 an toàn, có kiểm chứng:
+- Frontend React 19 + TypeScript strict + Zod v4, Firebase modular, feed realtime bằng delta (Pusher).
+- Backend Express 5 + Mongoose 8, upload trực tiếp lên R2/S3 bằng presigned URL thay cho GridFS, Multer an toàn cho avatar.
+- Một MCP server tự viết để audit secret và WCAG, và một QA agent (AI SDK `ToolLoopAgent`) dùng các MCP đó.
+
+## 2. Phạm vi
+| Trong phạm vi | Ngoài phạm vi |
+|---|---|
+| Exercise 0.1, 0.2, 1.1, 1.2, 2.1, 2.2 | Sprint, Homework, Exercise 3.x |
+
+## 3. Kiến trúc & luồng
+
+### 3.1 Cấu trúc repo
+```
+Lab6/
+├── AGENTS.md  AI_FAILURE_AUDIT.md  TASK_DECOMPOSITION.md  project-rules.md  .gitignore  .mcp.json
+├── apps/
+│   ├── web/    # Vite + React 19 + TS strict + Zod v4
+│   └── api/    # Express 5 + Mongoose 8 + AWS SDK v3 presigner + Multer + firebase-admin
+├── packages/
+│   └── mcp-audit-server/   # MCP server (stdio + Streamable HTTP)
+└── agent/      # ToolLoopAgent QA agent
+```
+
+### 3.2 Upload trực tiếp 3 bước (Ex 1.1 / 1.2)
+```
+ Browser (đã đăng nhập)            API (Express 5)                 R2 / S3
+ ─────────────────────             ───────────────                 ───────
+ 1. POST /api/v2/media/sign  ───►  verify ID token (401)
+    { mimeType, size }             Zod: mime enum, size ≤ 5MB (400)
+                                   PutObjectCommand{ContentType}
+                             ◄───  getSignedUrl(expiresIn 120)
+    { uploadUrl, publicUrl }       key = evidence/<uid>/<ts>.<ext>
+ 2. XHR PUT uploadUrl (progress) ─────────────────────────────────►  lưu object
+                             ◄─────────────────────────────────────  200
+ 3. POST /api/v2/posts       ───►  verify token + Zod
+    JSON { caption, mediaUrl }     Post.create(...)  → Mongo
+                                   trigger Pusher 'posts'/'inserted'
+```
+File không đi qua server Node → không còn GridFS, không tốn RAM/băng thông API.
+
+### 3.3 Feed realtime theo delta (Ex 0.2)
+```
+Pusher channel 'posts' ── event 'inserted' (doc) ──► useSocialFeed
+   PostSchema.safeParse(doc) ── fail → bỏ qua
+                             └─ ok  → setPosts(prev => prev.some(p => p._id === doc._id) ? prev : [doc, ...prev])
+cleanup: channel.unbind_all(); pusher.unsubscribe('posts'); pusher.disconnect()
+```
+Không refetch toàn bộ `/posts` mỗi lần có event.
+
+### 3.4 Agent ↔ MCP (Ex 2.1 / 2.2)
+```
+qaAgent (ToolLoopAgent, model từ env, stop sau 20 bước)
+  ├─ tool check_env_leaks      ─┐  gọi mcp-audit-server (MCP client)
+  ├─ tool audit_wcag_buttons   ─┘
+  └─ tool applyPatch  (needsApproval → người dùng duyệt mới ghi file)
+IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_snapshot), chrome-devtools-mcp (LCP/INP, network, console)
+```
+
+## 4. Lựa chọn công nghệ (scale nhỏ, lab)
+| Thành phần | Chọn | Lý do |
+|---|---|---|
+| Build web | Vite + React 19 | Nhanh, `createRoot` chuẩn, không cần SSR cho lab |
+| Validate | Zod v4 | Một schema dùng cho cả type (`z.infer`) và runtime ở mọi boundary |
+| Auth | Firebase Auth v10+ modular + firebase-admin | Tree-shake được; verify ID token phía server |
+| API | Express 5 | Tự forward lỗi từ async handler → bỏ try/catch boilerplate |
+| DB | MongoDB + Mongoose 8 | Giữ mô hình dữ liệu cũ, API Promise-only |
+| Media | R2/S3 + `@aws-sdk/s3-request-presigner` | Upload trực tiếp, presign ký offline, R2 không phí egress |
+| Realtime | Pusher Channels | Có free tier, client đơn giản, phù hợp delta event |
+| Avatar nhỏ | Multer memoryStorage | File ≤ 5MB, cần đọc buffer để kiểm magic bytes |
+| Test | Vitest + supertest | Cùng hệ sinh thái Vite, mock module dễ |
+| MCP | SDK MCP TypeScript (bản thật mới nhất trên npm) | Xem mục Quyết định |
+| Agent | `ai` (AI SDK) `ToolLoopAgent` + Gemini | Có vòng lặp tool + approval sẵn |
+
+## 5. WBS (1 dòng = 1 commit)
+| ID | Mô tả | Ex | File dự kiến | Tiêu chí hoàn thành | Trạng thái |
+|---|---|---|---|---|---|
+| C1 | Tài liệu kế hoạch, quy tắc, khung AGENTS/AUDIT, .gitignore | — | `TASK_DECOMPOSITION.md`, `project-rules.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md`, `.gitignore` | Đủ 5 file, WBS 13 task | ☑ |
+| C2 | Scaffold `apps/web`, `main.tsx` createRoot, `types/post.ts` | 0.1 | `apps/web/{package.json,tsconfig*.json,vite.config.ts,index.html}`, `src/main.tsx`, `src/App.tsx`, `src/types/post.ts` | `typecheck` pass, `#root` thiếu → throw | ☐ |
+| C3 | Firebase modular, AuthProvider subscribe 1 lần, LoginDialog | 0.1 | `src/lib/firebase.ts`, `src/auth/AuthProvider.tsx`, `src/auth/LoginDialog.tsx`, `src/auth/schemas.ts`, `.env.example` | deps `[]` + unsubscribe; `<dialog>`, `useId`, `onSubmit`, Zod; typecheck pass | ☐ |
+| C4 | CreatePost native FormData, semantic button | 0.2 | `src/components/CreatePost.tsx` | `new FormData(form)`, không set Content-Type, không console.log/postDat | ☐ |
+| C5 | Feed `key={_id}`, `useSocialFeed` delta + cleanup + test | 0.2 | `src/hooks/useSocialFeed.ts`, `src/lib/mergePost.ts`, `src/components/Feed.tsx`, `PostCard.tsx`, test | Vitest merge/dedup pass; Like là `<button aria-pressed>` | ☐ |
+| C6 | Scaffold `apps/api` Express 5 + Mongoose 8 + Post + GET/POST | 1.2 | `apps/api/src/{app.ts,server.ts,db.ts}`, `models/Post.ts`, `routes/posts.ts` | Index `authorUid`, `createdAt:-1`; `.limit(20).lean()`; typecheck pass | ☐ |
+| C7 | Middleware Firebase auth (401) + `/api/v2/media/sign` | 1.1/1.2 | `middleware/auth.ts`, `routes/media.ts`, `lib/s3.ts`, test | 401 thiếu token; 400 Zod; ContentType bound; expiresIn 120 | ☐ |
+| C8 | Multer avatar: memoryStorage, 5MB, magic bytes + supertest | 1.2 | `routes/avatar.ts`, `lib/magicBytes.ts`, test | 401/400(size, MIME, magic)/200 pass | ☐ |
+| C9 | `MediaUpload.tsx` direct PUT + progress + POST metadata | 1.1 | `src/components/MediaUpload.tsx`, `src/lib/api.ts` | Check 5MB+MIME client; Bearer token; `res.ok`; `<progress>` | ☐ |
+| C10 | Scaffold `mcp-audit-server` + `check_env_leaks` | 2.1 | `packages/mcp-audit-server/src/{server.ts,stdio.ts,tools/checkEnvLeaks.ts}` | `registerTool`, log qua stderr, `isError` khi lỗi | ☐ |
+| C11 | `audit_wcag_buttons` + outputSchema + Streamable HTTP + tests | 2.1 | `tools/auditWcagButtons.ts`, `http.ts`, `test/fixtures/*`, tests | structuredContent khớp schema; 127.0.0.1; Origin sai → 403; tests pass | ☐ |
+| C12 | `agent/qaAgent.ts` ToolLoopAgent, stop 20 bước, approval applyPatch | 2.2 | `agent/{package.json,tsconfig.json,qaAgent.ts,tools/*}` | typecheck pass không cần API key; applyPatch cần duyệt | ☐ |
+| C13 | `.mcp.json`, agent README, hoàn thiện AGENTS + AUDIT | 2.2 | `.mcp.json`, `agent/README.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md` | 3 MCP server cấu hình; tài liệu đầy đủ | ☐ |
+
+## 6. Quyết định
+| # | Vấn đề | Quyết định | Lý do |
+|---|---|---|---|
+| D1 | Tổ chức package | Mỗi thư mục (`apps/web`, `apps/api`, `packages/mcp-audit-server`, `agent`) có `package.json` riêng, cài độc lập bằng npm; không dùng workspace | Lab nhỏ, tránh lỗi hoisting, mỗi app tự `typecheck`/`test` |
+| D2 | Package/version đề ghi có thể không tồn tại (`@modelcontextprotocol/server` v2, `multer >= 2.3.0`, model cũ) | Kiểm tra `npm view` trước khi cài; nếu không có thì dùng bản thật gần nhất và ghi `AI_FAILURE_AUDIT.md` | Không đoán API (project-rules) |
+| D3 | Không có tài khoản cloud thật | Presign ký offline với key giả; firebase-admin được mock trong Vitest | Test chạy được offline, code vẫn chạy thật khi điền `.env` |
+| D4 | Model AI cho agent | Gemini qua `@ai-sdk/google`, tên model lấy từ env (`QA_MODEL`) | Đề ưu tiên Gemini; không hardcode tên model đã cũ |
+
+(Sẽ bổ sung trong quá trình làm.)
+
+## 7. Rủi ro
+| Rủi ro | Ảnh hưởng | Giảm thiểu |
+|---|---|---|
+| API của SDK MCP / AI SDK thay đổi giữa các bản | Code không compile | Đọc `.d.ts` trong `node_modules`, pin version |
+| AI hallucinate API | Lỗi typecheck/runtime | `tsc --noEmit` + test sau mỗi task, ghi audit |
+| Lộ secret khi commit | Mất key | `.env` gitignored, `.env.example` giá trị giả, tool `check_env_leaks` |
+| Presigned URL bị lạm dụng | Upload file lạ/lớn | Bind `ContentType`, giới hạn size ở Zod, `expiresIn` 120s, key theo uid |
+| Multer giả mạo MIME | Upload file độc | Kiểm tra magic bytes, memoryStorage + limit 5MB, bản Multer đã vá |
+| Pusher event trùng/không hợp lệ | Feed lặp hoặc crash | `safeParse` + dedup theo `_id` |
