@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Feed } from './components/Feed';
+import { MediaUpload } from './components/MediaUpload';
 import { useSocialFeed } from './hooks/useSocialFeed';
 import { fetchPosts } from './lib/api';
 import type { Post } from './types/post';
@@ -33,7 +34,7 @@ function Header() {
 function Home() {
   const [initialPosts, setInitialPosts] = useState<Post[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const { posts } = useSocialFeed(initialPosts);
+  const { posts, addLocal } = useSocialFeed(initialPosts);
 
   // Fetch the feed once; afterwards Pusher deltas keep it fresh.
   useEffect(() => {
@@ -50,6 +51,7 @@ function Home() {
 
   return (
     <main>
+      <MediaUpload onCreated={addLocal} />
       {loadError && <p role="alert">{loadError}</p>}
       <Feed posts={posts} />
     </main>

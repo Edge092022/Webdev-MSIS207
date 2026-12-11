@@ -86,7 +86,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | C6 | Scaffold `apps/api` Express 5 + Mongoose 8 + Post + GET/POST | 1.2 | `apps/api/src/{app.ts,server.ts,db.ts}`, `models/Post.ts`, `routes/posts.ts` | Index `authorUid`, `createdAt:-1`; `.limit(20).lean()`; typecheck pass | ☑ |
 | C7 | Middleware Firebase auth (401) + `/api/v2/media/sign` | 1.1/1.2 | `middleware/auth.ts`, `routes/media.ts`, `lib/s3.ts`, test | 401 thiếu token; 400 Zod; ContentType bound; expiresIn 120 | ☑ |
 | C8 | Multer avatar: memoryStorage, 5MB, magic bytes + supertest | 1.2 | `routes/avatar.ts`, `lib/magicBytes.ts`, test | 401/400(size, MIME, magic)/200 pass | ☑ |
-| C9 | `MediaUpload.tsx` direct PUT + progress + POST metadata | 1.1 | `src/components/MediaUpload.tsx`, `src/lib/api.ts` | Check 5MB+MIME client; Bearer token; `res.ok`; `<progress>` | ☐ |
+| C9 | `MediaUpload.tsx` direct PUT + progress + POST metadata | 1.1 | `src/components/MediaUpload.tsx`, `src/lib/api.ts` | Check 5MB+MIME client; Bearer token; `res.ok`; `<progress>` | ☑ |
 | C10 | Scaffold `mcp-audit-server` + `check_env_leaks` | 2.1 | `packages/mcp-audit-server/src/{server.ts,stdio.ts,tools/checkEnvLeaks.ts}` | `registerTool`, log qua stderr, `isError` khi lỗi | ☐ |
 | C11 | `audit_wcag_buttons` + outputSchema + Streamable HTTP + tests | 2.1 | `tools/auditWcagButtons.ts`, `http.ts`, `test/fixtures/*`, tests | structuredContent khớp schema; 127.0.0.1; Origin sai → 403; tests pass | ☐ |
 | C12 | `agent/qaAgent.ts` ToolLoopAgent, stop 20 bước, approval applyPatch | 2.2 | `agent/{package.json,tsconfig.json,qaAgent.ts,tools/*}` | typecheck pass không cần API key; applyPatch cần duyệt | ☐ |
@@ -113,6 +113,8 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D15 | Presign | `@aws-sdk/client-s3` + `s3-request-presigner` 3.1189.0; `PutObjectCommand{ContentType, ContentLength}` và `signableHeaders: new Set(['content-type'])`, `expiresIn: 120`; key `evidence/<uid>/<ts>.<ext>`; trả thêm `publicUrl` từ `MEDIA_PUBLIC_BASE_URL` | Mặc định presigner không ký `content-type` (xem F4); cùng một code chạy cho cả R2 (`S3_ENDPOINT`, region `auto`) và S3 |
 | D16 | Multer | `multer@^2.5.0` (stable mới nhất, ≥ 2.3.0 như đề; `npm audit` không báo lỗi multer) + `@types/multer`; `memoryStorage`, `limits.fileSize = 5MB`, `files: 1`; route `POST /api/v2/users/avatar` | Đề ghi `multer >= 2.3.0`: phiên bản này có thật, dùng bản mới nhất |
 | D17 | Kiểm tra file avatar | `fileFilter` loại sớm theo MIME khai báo, sau đó kiểm tra **magic bytes** (`FF D8 FF`, `89 50 4E 47 0D 0A 1A 0A`, `RIFF....WEBP`) và lưu với `ContentType` lấy từ bytes thật; `MulterError` → 400 trong error middleware chung | Không tin extension hay MIME do client gửi |
+| D18 | Client upload | Logic tách ra `lib/upload.ts` (`checkFile`, `signUpload`, `putWithProgress`, `createPost`); `MediaUpload` bọc `CreatePost` và hiển thị `<progress>` theo từng bước; PUT dùng `XMLHttpRequest` với `Content-Type = file.type` (đúng header đã ký ở D15); post vừa tạo được `addLocal` vào feed, dedup bỏ qua event Pusher dội lại | Test được bằng Vitest (stub `fetch`); progress chỉ có ở XHR; tránh post hiện hai lần |
+| D19 | CORS khi PUT lên R2/S3 | Phải cấu hình CORS của bucket cho phép `PUT` + header `Content-Type` từ origin web (cấu hình trên dashboard, không nằm trong code) | Trình duyệt sẽ chặn PUT nếu thiếu cấu hình này |
 
 (Sẽ bổ sung trong quá trình làm.)
 
