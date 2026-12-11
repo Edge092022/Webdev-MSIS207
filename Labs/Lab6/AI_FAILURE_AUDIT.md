@@ -41,3 +41,9 @@ Ghi lại mỗi lần code do AI sinh ra bị sai (API không tồn tại, packa
 2. **Faulty AI output:** Regex `(secret|api_key|token|password)\s*[:=]\s*'…{8,}'` chỉ loại các giá trị placeholder. Chạy thử trên chính Lab6, tool báo nhầm 2 chỗ: `apps/api/package-lock.json:209` (`"@aws-sdk/token-providers": "3.x"`) và `LoginDialog.tsx:95` (`'current-password' : 'new-password'`).
 3. **Root-cause explanation:** AI chỉ kiểm tra tên khóa mà không xét hình dạng của giá trị, và không loại lockfile. Test ban đầu chỉ dùng fixture "xấu", không có mẫu "sạch" để bắt cảnh báo nhầm.
 4. **Verified manual fix:** Thêm `looksLikeSecret()` (giá trị phải có cả chữ lẫn số, không phải semver, không phải placeholder) và bỏ qua lockfile. Thêm vào `clean.ts` của test hai mẫu từng bị báo nhầm. Kết quả: 6/6 test pass; quét lại Lab6 chỉ còn các phát hiện trong fixture/test (đều cố ý).
+
+### F6 – Test HTTP giả định `Request` của fetch có sẵn header `Host` (2026-12-11, task C11)
+1. **Prompt issued:** "Streamable HTTP bind 127.0.0.1, kiểm tra header `Origin` → sai trả 403 + tests."
+2. **Faulty AI output:** Test "allows a localhost Origin" tạo `new Request('http://127.0.0.1:3333/mcp', { headers: { origin: 'http://localhost:5173' } })` và kỳ vọng 200, nhưng nhận 403 với body `{"message":"Missing Host header"}`.
+3. **Root-cause explanation:** Một `Request` của WHATWG/undici tạo bằng tay không tự sinh header `Host` (chỉ được thêm khi gửi qua mạng). Code server từ chối đúng; AI viết test sai giả định.
+4. **Verified manual fix:** Thêm `host: '127.0.0.1:3333'` vào test, giữ hành vi chặn khi thiếu Host. Thêm case Host lạ → 403. Test qua socket thật (`startHttpServer(0)`) xác nhận `address === '127.0.0.1'`. Kết quả: 18/18 test pass.

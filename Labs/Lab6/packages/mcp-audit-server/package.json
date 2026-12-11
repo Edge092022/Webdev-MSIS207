@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "tsx src/stdio.ts",
+    "start:http": "tsx src/http.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
