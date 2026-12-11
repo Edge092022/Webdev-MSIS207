@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "mcp-audit-server": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "packages/mcp-audit-server/node_modules/tsx/dist/cli.mjs",
+        "packages/mcp-audit-server/src/stdio.ts"
+      ]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.87", "--isolated", "--headless"]
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@1.16.0", "--isolated", "--no-performance-crux"]
+    }
+  }
+}

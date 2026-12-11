@@ -90,7 +90,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | C10 | Scaffold `mcp-audit-server` + `check_env_leaks` | 2.1 | `packages/mcp-audit-server/src/{server.ts,stdio.ts,tools/checkEnvLeaks.ts}` | `registerTool`, log qua stderr, `isError` khi lỗi | ☑ |
 | C11 | `audit_wcag_buttons` + outputSchema + Streamable HTTP + tests | 2.1 | `tools/auditWcagButtons.ts`, `http.ts`, `test/fixtures/*`, tests | structuredContent khớp schema; 127.0.0.1; Origin sai → 403; tests pass | ☑ |
 | C12 | `agent/qaAgent.ts` ToolLoopAgent, stop 20 bước, approval applyPatch | 2.2 | `agent/{package.json,tsconfig.json,qaAgent.ts,tools/*}` | typecheck pass không cần API key; applyPatch cần duyệt | ☑ |
-| C13 | `.mcp.json`, agent README, hoàn thiện AGENTS + AUDIT | 2.2 | `.mcp.json`, `agent/README.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md` | 3 MCP server cấu hình; tài liệu đầy đủ | ☐ |
+| C13 | `.mcp.json`, agent README, hoàn thiện AGENTS + AUDIT | 2.2 | `.mcp.json`, `agent/README.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md` | 3 MCP server cấu hình; tài liệu đầy đủ | ☑ |
 
 ## 6. Quyết định
 | # | Vấn đề | Quyết định | Lý do |
@@ -124,8 +124,8 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D26 | Vòng duyệt | `runWithApproval`: `agent.generate({ messages })` → lấy các phần `tool-approval-request` → `previewPatch` tạo unified diff (gói `diff` 9) → hỏi người dùng → gửi `{ role: 'tool', content: [{ type: 'tool-approval-response', approvalId, approved }] }` → chạy tiếp. Patch không áp được thì tự từ chối, không hỏi | Ghi file chỉ xảy ra trong `execute` sau khi đã được duyệt; test với `MockLanguageModelV4` chứng minh khi bị từ chối thì file không đổi |
 | D27 | `applyPatch` an toàn | Input là `find`/`replace` (phải khớp đúng 1 lần) thay vì patch tự do; chặn path ra ngoài workspace, `.env*`, `node_modules`, `.git`; khi execute tính lại diff từ file hiện tại | Model khó sinh unified diff đúng; tránh ghi đè ngoài phạm vi |
 | D28 | Model & MCP client | `@ai-sdk/google` 4.0.138 `google(QA_MODEL)`, key `GOOGLE_GENERATIVE_AI_API_KEY` trong `agent/.env`; thiếu thì báo lỗi rõ ràng lúc chạy. Kết nối tới audit server bằng `@ai-sdk/mcp` 2.0.114 (`createMCPClient` + `StdioMCPTransport`), dùng `tsx` của chính package server | Không hardcode tên model (tên model đổi theo thời gian); typecheck không cần key |
-
-(Sẽ bổ sung trong quá trình làm.)
+| D29 | `.mcp.json` | Pin `@playwright/mcp@0.0.87 --isolated --headless`, `chrome-devtools-mcp@1.16.0 --isolated --no-performance-crux`; audit server chạy bằng `node …/tsx/dist/cli.mjs …/stdio.ts`, không qua `npm run` (npm có thể in ra stdout, làm hỏng JSON-RPC). Đã chạy `tools/list` thật cho cả 3 server: có `browser_snapshot`, `performance_start_trace`, `list_network_requests`, `list_console_messages` | Pin version để chạy ổn định; profile tạm, không đụng tới Chrome cá nhân; không gửi URL `localhost` lên CrUX |
+| D30 | Ngôn ngữ tài liệu | `AGENTS.md` và `agent/README.md` viết tiếng Anh (quy ước cho file dành cho agent/tooling); tài liệu kế hoạch giữ tiếng Việt | Agent và công cụ đọc tiếng Anh ổn định hơn |
 
 ## 7. Rủi ro
 | Rủi ro | Ảnh hưởng | Giảm thiểu |

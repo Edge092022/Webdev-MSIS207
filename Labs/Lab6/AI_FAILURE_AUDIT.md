@@ -11,6 +11,26 @@ Ghi lại mỗi lần code do AI sinh ra bị sai (API không tồn tại, packa
 4. Verified manual fix: ... (lệnh kiểm chứng + kết quả)
 ```
 
+## Tổng hợp
+| # | Task | Loại lỗi | Phát hiện bằng | Trạng thái |
+|---|---|---|---|---|
+| F1 | C3 | Type error (narrowing union bằng `in`) | `tsc --noEmit` | Đã sửa |
+| F2 | C3 | Lỗi runtime im lặng (`currentTarget` sau `await`) | Review code | Đã sửa |
+| F3 | C6 | Version/bảo mật (Mongoose 8 → driver có CVE) | `npm audit` | Giảm thiểu, còn 2 advisory, xem D11 |
+| F4 | C7 | Hiểu sai API (presigner không ký `content-type`) | Vitest + supertest | Đã sửa |
+| F5 | C10 | Rule quá rộng (báo nhầm secret) | Chạy tool trên chính repo | Đã sửa + thêm test |
+| F6 | C11 | Test sai giả định (`Request` không có `Host`) | Vitest | Đã sửa test |
+| F7 | C12 | Type error (kiểu của `vi.fn` mock) | `tsc --noEmit` | Đã sửa |
+
+### Đề bài so với thực tế npm (kiểm tra 2026-12-11)
+| Đề ghi | Thực tế | Xử lý |
+|---|---|---|
+| `@modelcontextprotocol/server` v2 + `zod/v4` | Có thật: 2.5.0, peer `zod ^4.2` | Dùng đúng như đề (D20) |
+| `multer >= 2.3.0` | Có thật: mới nhất 2.5.0 | Dùng 2.5.0 (D16) |
+| Mongoose 8 | Mới nhất là 9.13.4; bản 8 dùng driver có advisory | Giữ 8 + override driver (D11, F3) |
+| `ToolLoopAgent`, `stopWhen: isStepCount(20)`, `toolApproval` | Có thật trong `ai` 7.1.4 | Dùng đúng như đề (D25) |
+| Model `claude-3-5-sonnet-20241022` | Đã cũ, đề ưu tiên Gemini | Model lấy từ env `QA_MODEL`, không hardcode (D28) |
+
 ## Các mục
 ### F1 – Narrowing union kết quả Zod bằng `'username' in` (2026-12-11, task C3)
 1. **Prompt issued:** "LoginDialog dùng `<dialog>`, useId, onSubmit, validate bằng Zod schema login/register."
