@@ -1,4 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Feed } from './components/Feed';
+import { useSocialFeed } from './hooks/useSocialFeed';
+import { fetchPosts } from './lib/api';
+import type { Post } from './types/post';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { LoginDialog } from './auth/LoginDialog';
 
@@ -26,11 +30,37 @@ function Header() {
   );
 }
 
+function Home() {
+  const [initialPosts, setInitialPosts] = useState<Post[]>([]);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const { posts } = useSocialFeed(initialPosts);
+
+  // Fetch the feed once; afterwards Pusher deltas keep it fresh.
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchPosts(controller.signal)
+      .then(setInitialPosts)
+      .catch((err: unknown) => {
+        if (!controller.signal.aborted) {
+          setLoadError(err instanceof Error ? err.message : 'Không tải được bảng tin.');
+        }
+      });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <main>
+      {loadError && <p role="alert">{loadError}</p>}
+      <Feed posts={posts} />
+    </main>
+  );
+}
+
 export function App() {
   return (
     <AuthProvider>
       <Header />
-      <main />
+      <Home />
     </AuthProvider>
   );
 }
