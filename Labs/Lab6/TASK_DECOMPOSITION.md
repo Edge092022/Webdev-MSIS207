@@ -84,7 +84,7 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | C4 | CreatePost native FormData, semantic button | 0.2 | `src/components/CreatePost.tsx` | `new FormData(form)`, không set Content-Type, không console.log/postDat | ☑ |
 | C5 | Feed `key={_id}`, `useSocialFeed` delta + cleanup + test | 0.2 | `src/hooks/useSocialFeed.ts`, `src/lib/mergePost.ts`, `src/components/Feed.tsx`, `PostCard.tsx`, test | Vitest merge/dedup pass; Like là `<button aria-pressed>` | ☑ |
 | C6 | Scaffold `apps/api` Express 5 + Mongoose 8 + Post + GET/POST | 1.2 | `apps/api/src/{app.ts,server.ts,db.ts}`, `models/Post.ts`, `routes/posts.ts` | Index `authorUid`, `createdAt:-1`; `.limit(20).lean()`; typecheck pass | ☑ |
-| C7 | Middleware Firebase auth (401) + `/api/v2/media/sign` | 1.1/1.2 | `middleware/auth.ts`, `routes/media.ts`, `lib/s3.ts`, test | 401 thiếu token; 400 Zod; ContentType bound; expiresIn 120 | ☐ |
+| C7 | Middleware Firebase auth (401) + `/api/v2/media/sign` | 1.1/1.2 | `middleware/auth.ts`, `routes/media.ts`, `lib/s3.ts`, test | 401 thiếu token; 400 Zod; ContentType bound; expiresIn 120 | ☑ |
 | C8 | Multer avatar: memoryStorage, 5MB, magic bytes + supertest | 1.2 | `routes/avatar.ts`, `lib/magicBytes.ts`, test | 401/400(size, MIME, magic)/200 pass | ☐ |
 | C9 | `MediaUpload.tsx` direct PUT + progress + POST metadata | 1.1 | `src/components/MediaUpload.tsx`, `src/lib/api.ts` | Check 5MB+MIME client; Bearer token; `res.ok`; `<progress>` | ☐ |
 | C10 | Scaffold `mcp-audit-server` + `check_env_leaks` | 2.1 | `packages/mcp-audit-server/src/{server.ts,stdio.ts,tools/checkEnvLeaks.ts}` | `registerTool`, log qua stderr, `isError` khi lỗi | ☐ |
@@ -109,6 +109,8 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D11 | Mongoose 8 vs 9 | Pin `mongoose@^8.24.13` theo đề (npm latest là 9.13.4); override `mongodb` lên 6.22.0 (bản 6.x cuối) | Đề yêu cầu Mongoose 8. Override vá GHSA-77w5-j825-v4qm. Còn 2 advisory chỉ vá ở driver 7.8 / 7.9 (cần Mongoose 9), xem mục Rủi ro |
 | D12 | Cấu trúc API | `createApp({ auth })` nhận middleware auth qua tham số; một error middleware chung map `ZodError`→400, `HttpError`→status; `.env` nạp bằng `--env-file-if-exists` của Node/tsx thay vì gói `dotenv` | Test bằng supertest không cần DB hay Firebase; bớt một dependency |
 | D13 | Realtime phía server | Sau khi tạo post, gọi `pusher.trigger('posts','inserted', dto)` (gói `pusher` 5.3.4); thiếu env thì bỏ qua, lỗi Pusher chỉ log, không làm fail request | Cung cấp event cho `useSocialFeed` (C5) |
+| D14 | Auth server | `firebase-admin` 14.6.0, modular (`firebase-admin/app`, `firebase-admin/auth`), credential bằng `applicationDefault()` (`GOOGLE_APPLICATION_CREDENTIALS`), khởi tạo lazy; test mock `getAdminAuth` | Không hardcode service account; test không cần mạng |
+| D15 | Presign | `@aws-sdk/client-s3` + `s3-request-presigner` 3.1189.0; `PutObjectCommand{ContentType, ContentLength}` và `signableHeaders: new Set(['content-type'])`, `expiresIn: 120`; key `evidence/<uid>/<ts>.<ext>`; trả thêm `publicUrl` từ `MEDIA_PUBLIC_BASE_URL` | Mặc định presigner không ký `content-type` (xem F4); cùng một code chạy cho cả R2 (`S3_ENDPOINT`, region `auto`) và S3 |
 
 (Sẽ bổ sung trong quá trình làm.)
 
