@@ -1,0 +1,96 @@
+# Lab 6, Ex 3.1: automated verification gates for Labs/Lab6.
+# Every push or pull request that touches Labs/Lab6 must pass:
+#   1. tsc --noEmit (all 4 packages)   2. ESLint   3. Vitest   4. Playwright E2E + axe
+name: Lab 6 CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Labs/Lab6/**'
+      - '.github/workflows/lab6-ci.yml'
+  pull_request:
+    paths:
+      - 'Labs/Lab6/**'
+      - '.github/workflows/lab6-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab6-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  verify:
+    name: Typecheck + Vitest (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [apps/web, apps/api, packages/mcp-audit-server, agent]
+    defaults:
+      run:
+        working-directory: Labs/Lab6/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: Labs/Lab6/${{ matrix.package }}/package-lock.json
+      - run: npm ci
+      - name: Static type checking (tsc --noEmit)
+        run: npm run typecheck
+      - name: Vitest unit suite
+        run: npm test
+
+  lint:
+    name: ESLint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Labs/Lab6
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: Labs/Lab6/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  e2e:
+    name: Playwright E2E + accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: verify
+    defaults:
+      run:
+        working-directory: Labs/Lab6/apps/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: Labs/Lab6/apps/web/package-lock.json
+      - run: npm ci
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Playwright E2E suite (desktop + mobile)
+        run: npm run test:e2e
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: Labs/Lab6/apps/web/playwright-report/
+          retention-days: 7
