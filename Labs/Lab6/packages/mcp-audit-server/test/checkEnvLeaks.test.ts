@@ -8,6 +8,17 @@ import { spawn } from 'node:child_process';
 import { LATEST_PROTOCOL_VERSION } from '@modelcontextprotocol/server';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+
+/** Minimal shape of the JSON-RPC replies this test reads (instead of `any`). */
+interface RpcMessage {
+  result: {
+    tools: Array<{ name: string; outputSchema?: unknown }>;
+    isError?: boolean;
+    structuredContent?: unknown;
+    content: Array<{ type: string; text: string }>;
+  };
+  error?: unknown;
+}
 let dir: string;
 
 beforeAll(async () => {
@@ -79,7 +90,7 @@ describe('check_env_leaks over stdio (real process)', () => {
     });
     const stdoutLines: string[] = [];
     let buf = '';
-    const waiters = new Map<number, (msg: { result?: any; error?: unknown }) => void>();
+    const waiters = new Map<number, (msg: RpcMessage) => void>();
     child.stdout.setEncoding('utf8');
     child.stdout.on('data', (chunk: string) => {
       buf += chunk;
@@ -97,7 +108,7 @@ describe('check_env_leaks over stdio (real process)', () => {
 
     let nextId = 1;
     const rpc = (method: string, params: unknown) =>
-      new Promise<{ result?: any; error?: unknown }>((resolve) => {
+      new Promise<RpcMessage>((resolve) => {
         const id = nextId++;
         waiters.set(id, resolve);
         child.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n');
@@ -113,8 +124,8 @@ describe('check_env_leaks over stdio (real process)', () => {
       child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
 
       const list = await rpc('tools/list', {});
-      const tool = list.result.tools.find((t: { name: string }) => t.name === 'check_env_leaks');
-      expect(tool.outputSchema).toBeDefined();
+      const tool = list.result.tools.find((t) => t.name === 'check_env_leaks');
+      expect(tool?.outputSchema).toBeDefined();
 
       const ok = await rpc('tools/call', { name: 'check_env_leaks', arguments: { root: dir } });
       expect(ok.result.isError).toBeFalsy();
@@ -122,7 +133,7 @@ describe('check_env_leaks over stdio (real process)', () => {
 
       const bad = await rpc('tools/call', { name: 'check_env_leaks', arguments: { root: path.join(dir, 'missing') } });
       expect(bad.result.isError).toBe(true);
-      expect(bad.result.content[0].text).toMatch(/Directory not found/);
+      expect(bad.result.content[0]?.text).toMatch(/Directory not found/);
 
       // Every stdout line was valid JSON-RPC.
       expect(stdoutLines.every((l) => JSON.parse(l).jsonrpc === '2.0')).toBe(true);

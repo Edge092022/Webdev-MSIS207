@@ -21,6 +21,8 @@ Ghi lại mỗi lần code do AI sinh ra bị sai (API không tồn tại, packa
 | F5 | C10 | Rule quá rộng (báo nhầm secret) | Chạy tool trên chính repo | Đã sửa + thêm test |
 | F6 | C11 | Test sai giả định (`Request` không có `Host`) | Vitest | Đã sửa test |
 | F7 | C12 | Type error (kiểu của `vi.fn` mock) | `tsc --noEmit` | Đã sửa |
+| F8 | C5 → C14 | Anti-pattern React (`setState` trong effect, mất bài đăng sớm) | ESLint `react-hooks/set-state-in-effect` | Đã sửa + test tái hiện bug |
+| F9 | C10 → C15 | `any` trong test JSON-RPC | ESLint `no-explicit-any` | Đã sửa |
 
 ### Đề bài so với thực tế npm (kiểm tra 2026-12-11)
 | Đề ghi | Thực tế | Xử lý |
@@ -73,3 +75,16 @@ Ghi lại mỗi lần code do AI sinh ra bị sai (API không tồn tại, packa
 2. **Faulty AI output:** `const ask = vi.fn(async () => false)` rồi đọc `ask.mock.calls[0]?.[0].diff`. `tsc` báo TS2493 "Tuple type '[]' of length '0' has no element at index '0'" (Vitest vẫn chạy pass, vì lỗi chỉ ở mức kiểu).
 3. **Root-cause explanation:** Vitest suy ra kiểu tham số của mock từ hàm cài sẵn; hàm không khai báo tham số nên `mock.calls` có kiểu `[][]`. AI không ghi kiểu `AskApproval` cho mock.
 4. **Verified manual fix:** `vi.fn<AskApproval>(async () => false)`; đồng thời thêm `@ai-sdk/provider` vào devDependencies vì test import type `LanguageModelV4GenerateResult` (trước đó chỉ có gián tiếp). Kết quả: `npm run typecheck` pass, 7/7 test pass.
+
+### F8 – `setPosts(initialPosts)` trong `useEffect` làm mất bài đăng đến sớm (2026-12-14, task C5, sửa ở C14)
+1. **Prompt issued:** "Feed `key={_id}`, `useSocialFeed` delta + cleanup + test" (C5).
+2. **Faulty AI output:** `useEffect(() => { setPosts(initialPosts); }, [initialPosts]);` để nạp lại feed khi GET `/posts` trả về. Typecheck và Vitest đều pass nên lỗi lọt qua C5.
+3. **Root-cause explanation:** Đây là state suy ra từ prop nhưng lại đồng bộ bằng effect: React phải render thêm một lần với dữ liệu cũ, và lệnh gán đè xoá mất bài vừa đăng (`addLocal`) hoặc bài Pusher đẩy tới trước khi GET xong. Test C5 chỉ kiểm tra hàm `mergePost`, không kiểm tra lúc nạp lại. Phát hiện khi chạy thử ESLint (`eslint-plugin-react-hooks` 7, rule `set-state-in-effect`) cho cổng CI ở Ex 3.1.
+4. **Verified manual fix:** Thêm hàm thuần `seedFeed(current, initial)` (giữ bài đến sớm ở đầu, không trùng `_id`) và điều chỉnh state ngay trong render (`if (seed !== initialPosts) { … }`), bỏ effect. Thêm 2 test tái hiện bug trong `mergePost.test.ts`. Kết quả: `npm test` 17/17 pass, `npm run lint` 0 lỗi.
+
+### F9 – `result?: any` trong test JSON-RPC của MCP server (2026-12-14, task C10, sửa ở C15)
+1. **Prompt issued:** "Test stdio chỉ in JSON-RPC, trả structuredContent, lỗi trả isError" (C10).
+2. **Faulty AI output:** `new Map<number, (msg: { result?: any; error?: unknown }) => void>()` và `Promise<{ result?: any; … }>`, rồi đọc `list.result.tools.find(...)` không kiểm tra.
+3. **Root-cause explanation:** AI dùng `any` cho nhanh nên mọi truy cập vào `result` không được kiểm tra kiểu; `tsc` không báo vì `any` hợp lệ. ESLint `@typescript-eslint/no-explicit-any` bắt được khi thêm cổng lint.
+4. **Verified manual fix:** Khai báo interface `RpcMessage` mô tả đúng các field test đọc (`tools`, `isError`, `structuredContent`, `content`), dùng `tool?.` và `content[0]?.` theo `noUncheckedIndexedAccess`. Kết quả: typecheck pass, 18/18 test pass, lint 0 lỗi.
+
