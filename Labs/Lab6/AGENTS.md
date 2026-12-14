@@ -13,11 +13,31 @@ Instructions for coding agents working in this folder. Full rules: [project-rule
 
 There is no npm workspace: each folder has its own `package.json` and lockfile.
 
+## Scope and precedence
+
+AGENTS.md files are hierarchical. The one closest to the file you edit wins:
+
+1. `<package>/AGENTS.md` (`apps/web`, `apps/api`, `packages/mcp-audit-server`, `agent`): package-only rules
+2. this file: rules for all of Lab 6
+3. `/AGENTS.md` at the repository root: repo-wide rules (commits, secrets)
+
+A package file only adds or narrows rules; it never loosens a rule from a parent file.
+
+## Mandatory verification pipeline
+
+Run these before you suggest a commit. CI ([.github/workflows/lab6-ci.yml](../../.github/workflows/lab6-ci.yml)) runs the same gates on every push and pull request that touches `Labs/Lab6`:
+
+1. `npm run typecheck` (`tsc --noEmit`) in every package you touched: 0 errors
+2. `npm run lint` in `Labs/Lab6` (ESLint flat config, [eslint.config.js](eslint.config.js)): 0 errors
+3. `npm test` (Vitest) in every package you touched. A bug fix needs a test that fails before the fix
+4. `npm run test:e2e` in `apps/web` (Playwright, desktop + mobile, axe WCAG 2.2 AA check)
+
 ## Commands (run inside each folder)
 
 | Folder | Setup | Typecheck | Test | Run |
 |---|---|---|---|---|
-| `apps/web` | `npm install`, `cp .env.example .env` | `npm run typecheck` | `npm test` | `npm run dev` (port 5173, proxies `/api` → 4000) |
+| `Labs/Lab6` (lint only) | `npm install` | — | `npm run lint` | — |
+| `apps/web` | `npm install`, `cp .env.example .env` | `npm run typecheck` | `npm test` · `npm run test:e2e` | `npm run dev` (port 5173, proxies `/api` → 4000) |
 | `apps/api` | `npm install`, `cp .env.example .env` | `npm run typecheck` | `npm test` | `npm run dev` (port 4000, needs `MONGODB_URI`) |
 | `packages/mcp-audit-server` | `npm install` | `npm run typecheck` | `npm test` | `npm start` (stdio) · `npm run start:http` (`http://127.0.0.1:3333/mcp`) |
 | `agent` | `npm install`, `cp .env.example .env` | `npm run typecheck` | `npm test` | `npm start` (see [agent/README.md](agent/README.md)) |
