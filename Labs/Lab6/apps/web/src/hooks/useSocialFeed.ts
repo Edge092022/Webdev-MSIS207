@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Pusher from 'pusher-js';
 import type { Post } from '../types/post';
-import { applyInsertedEvent, mergePost } from '../lib/mergePost';
+import { applyInsertedEvent, mergePost, seedFeed } from '../lib/mergePost';
 
 const CHANNEL = 'posts';
 const EVENT = 'inserted';
@@ -12,11 +12,15 @@ const EVENT = 'inserted';
  */
 export function useSocialFeed(initialPosts: Post[]) {
   const [posts, setPosts] = useState<Post[]>(initialPosts);
+  const [seed, setSeed] = useState<Post[]>(initialPosts);
 
   // Re-seed when a new initial list arrives (e.g. after the first GET resolves).
-  useEffect(() => {
-    setPosts(initialPosts);
-  }, [initialPosts]);
+  // Adjusted during render instead of in an effect: no extra commit with stale
+  // data, and posts that arrived before the fetch are kept (seedFeed).
+  if (seed !== initialPosts) {
+    setSeed(initialPosts);
+    setPosts((prev) => seedFeed(prev, initialPosts));
+  }
 
   useEffect(() => {
     const key = import.meta.env.VITE_PUSHER_KEY;

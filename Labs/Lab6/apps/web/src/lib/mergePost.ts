@@ -10,3 +10,14 @@ export function applyInsertedEvent(prev: Post[], payload: unknown): Post[] {
   const parsed = PostSchema.safeParse(payload);
   return parsed.success ? mergePost(prev, parsed.data) : prev;
 }
+
+/**
+ * Re-seed the feed when the initial GET resolves without losing posts that
+ * arrived earlier (a local upload or a Pusher delta that beat the fetch).
+ * Those extra posts stay on top; the fetched list follows in server order.
+ */
+export function seedFeed(current: Post[], initial: Post[]): Post[] {
+  const fetched = new Set(initial.map((p) => p._id));
+  const earlier = current.filter((p) => !fetched.has(p._id));
+  return earlier.length === 0 ? initial : [...earlier, ...initial];
+}
