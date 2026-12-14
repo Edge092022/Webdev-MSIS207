@@ -9,7 +9,7 @@ Hiện đại hoá một ứng dụng mạng xã hội chia sẻ ảnh (kiểu "
 ## 2. Phạm vi
 | Trong phạm vi | Ngoài phạm vi |
 |---|---|
-| Exercise 0.1, 0.2, 1.1, 1.2, 2.1, 2.2 | Sprint, Homework, Exercise 3.x |
+| Exercise 0.1, 0.2, 1.1, 1.2, 2.1, 2.2, 3.1, 3.2 (thêm 3.x ngày 2026-12-14, D31) | Sprint, Homework |
 
 ## 3. Kiến trúc & luồng
 
@@ -91,6 +91,12 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | C11 | `audit_wcag_buttons` + outputSchema + Streamable HTTP + tests | 2.1 | `tools/auditWcagButtons.ts`, `http.ts`, `test/fixtures/*`, tests | structuredContent khớp schema; 127.0.0.1; Origin sai → 403; tests pass | ☑ |
 | C12 | `agent/qaAgent.ts` ToolLoopAgent, stop 20 bước, approval applyPatch | 2.2 | `agent/{package.json,tsconfig.json,qaAgent.ts,tools/*}` | typecheck pass không cần API key; applyPatch cần duyệt | ☑ |
 | C13 | `.mcp.json`, agent README, hoàn thiện AGENTS + AUDIT | 2.2 | `.mcp.json`, `agent/README.md`, `AGENTS.md`, `AI_FAILURE_AUDIT.md` | 3 MCP server cấu hình; tài liệu đầy đủ | ☑ |
+| C14 | Sửa `useSocialFeed`: bỏ `setState` trong effect, giữ bài đến sớm + test tái hiện bug | 3.1 | `src/hooks/useSocialFeed.ts`, `src/lib/mergePost.ts`, `src/lib/mergePost.test.ts`, `AI_FAILURE_AUDIT.md` | Test `seedFeed` pass; không còn effect gán state | ☑ |
+| C15 | ESLint flat config cho cả Lab 6 (TS, react-hooks, jsx-a11y, cấm `any`/`eval`, cấm `console` ở UI và stdio) | 3.1 | `package.json`, `package-lock.json`, `eslint.config.js`, `mcp-audit-server/test/checkEnvLeaks.test.ts`, `AI_FAILURE_AUDIT.md` | `npm run lint` 0 lỗi | ☑ |
+| C16 | Playwright E2E cho `apps/web`: feed, nút Thích, lỗi API, schema sai, dialog đăng nhập, axe WCAG 2.2 AA | 3.1 | `apps/web/{playwright.config.ts,tsconfig.e2e.json,e2e/*,vite.config.ts,package.json,package-lock.json}` | 12/12 pass (desktop + mobile) | ☑ |
+| C17 | GitHub Actions: typecheck + Vitest (matrix 4 package), ESLint, Playwright | 3.1 | `/.github/workflows/lab6-ci.yml` | Workflow chạy xanh trên GitHub | ☑ |
+| C18 | `AGENTS.md` phân cấp: gốc repo, Lab 6 (scope + pipeline bắt buộc), 4 package | 3.1 | `/AGENTS.md`, `AGENTS.md`, `apps/web/AGENTS.md`, `apps/api/AGENTS.md`, `packages/mcp-audit-server/AGENTS.md`, `agent/AGENTS.md` | File gần nhất được ưu tiên; có lệnh kiểm chứng | ☑ |
+| C19 | Ex 3.2: đối chiếu 6 kỹ năng tuyển dụng 2026 với bằng chứng trong repo; cập nhật WBS | 3.2 | `CAREER_SKILLS_2026.md`, `TASK_DECOMPOSITION.md` | Mỗi kỹ năng có bằng chứng kiểm chứng được hoặc ghi rõ còn thiếu | ☑ |
 
 ## 6. Quyết định
 | # | Vấn đề | Quyết định | Lý do |
@@ -126,6 +132,11 @@ IDE/Claude Code đọc .mcp.json: mcp-audit-server, @playwright/mcp (browser_sna
 | D28 | Model & MCP client | `@ai-sdk/google` 4.0.138 `google(QA_MODEL)`, key `GOOGLE_GENERATIVE_AI_API_KEY` trong `agent/.env`; thiếu thì báo lỗi rõ ràng lúc chạy. Kết nối tới audit server bằng `@ai-sdk/mcp` 2.0.114 (`createMCPClient` + `StdioMCPTransport`), dùng `tsx` của chính package server | Không hardcode tên model (tên model đổi theo thời gian); typecheck không cần key |
 | D29 | `.mcp.json` | Pin `@playwright/mcp@0.0.87 --isolated --headless`, `chrome-devtools-mcp@1.16.0 --isolated --no-performance-crux`; audit server chạy bằng `node …/tsx/dist/cli.mjs …/stdio.ts`, không qua `npm run` (npm có thể in ra stdout, làm hỏng JSON-RPC). Đã chạy `tools/list` thật cho cả 3 server: có `browser_snapshot`, `performance_start_trace`, `list_network_requests`, `list_console_messages` | Pin version để chạy ổn định; profile tạm, không đụng tới Chrome cá nhân; không gửi URL `localhost` lên CrUX |
 | D30 | Ngôn ngữ tài liệu | `AGENTS.md` và `agent/README.md` viết tiếng Anh (quy ước cho file dành cho agent/tooling); tài liệu kế hoạch giữ tiếng Việt | Agent và công cụ đọc tiếng Anh ổn định hơn |
+| D31 | Phạm vi bổ sung (2026-12-14) | Làm thêm Ex 3.1 và 3.2; vẫn không làm Sprint và Homework | Đề yêu cầu đủ các exercise |
+| D32 | ESLint | Một `package.json` tooling ở `Labs/Lab6` (ESLint 9.39, typescript-eslint 8.75, react-hooks 7.1, jsx-a11y 6.10). Chỉ parse, không type-aware; `typescript@5.9` chỉ dùng cho parser | typescript-eslint chưa hỗ trợ TypeScript 7 (peer `<6.1`), jsx-a11y chưa hỗ trợ ESLint 10. Cổng kiểu vẫn là `tsc --noEmit` 7.0 trong từng package |
+| D33 | Playwright | `@playwright/test` 1.66 + `@axe-core/playwright` 4.14, chạy trên bản build (`vite preview`), mock API bằng `page.route`, Firebase config giả (config web là public, test không đăng nhập) | CI không cần backend, DB hay tài khoản cloud; đo đúng bản production |
+| D34 | CI | Workflow ở `/.github/workflows/lab6-ci.yml` (GitHub chỉ đọc workflow ở gốc repo), lọc `paths: Labs/Lab6/**`; job e2e chạy sau khi job verify xanh | Repo chung nhiều lab; không chạy CI khi sửa lab khác |
+| D35 | Ex 3.2 | Viết `CAREER_SKILLS_2026.md`: mỗi kỹ năng ghi bằng chứng có thật trong repo và phần còn thiếu; số liệu thị trường ghi rõ lấy theo slide | Tránh nhận vơ kỹ năng chưa làm |
 
 ## 7. Rủi ro
 | Rủi ro | Ảnh hưởng | Giảm thiểu |
